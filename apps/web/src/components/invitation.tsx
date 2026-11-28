@@ -21,6 +21,7 @@ import { Button } from './ui/button';
 import { LivingPhoto } from './living-photo';
 import { PartyMusic } from './party-music';
 import { FortuneBook } from './fortune-book';
+import { playFortuneSound } from '@/lib/party-sound';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { api, basePath, getSession, saveSession, download } from '@/lib/api';
 import {
@@ -49,6 +50,20 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
   const [fortune, setFortune] = useState<DailyFortune | null>(null);
   const [fortuneOpen, setFortuneOpen] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const [fortunePhase, setFortunePhase] = useState(0);
+  const fortuneTrigger = useRef<HTMLButtonElement>(null);
+  const fortuneAttempt = useRef(0);
+  const fortuneBusy = useRef(false);
+  const fortuneSound = useRef<(() => void) | null>(null);
+  const fortuneTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(
+    () => () => {
+      fortuneAttempt.current++;
+      fortuneTimers.current.forEach(clearTimeout);
+      fortuneSound.current?.();
+    },
+    [],
+  );
   const bootstrap = useRef<Promise<InvitationData | null> | null>(null);
   const reload = useCallback(async () => {
     const next = await api<InvitationData>('/invitation');
@@ -96,24 +111,57 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
     };
   }, [invitationSlug]);
   async function drawFortune() {
+    if (fortuneBusy.current) return;
+    fortuneBusy.current = true;
+    const attempt = ++fortuneAttempt.current;
+    fortuneTimers.current.forEach(clearTimeout);
+    fortuneSound.current?.();
+    const revealDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 150
+      : fortune?.day === torontoDay()
+        ? 2200
+        : 3400;
+    fortuneSound.current = playFortuneSound(false, revealDuration / 1000);
+    setFortunePhase(0);
     setDrawing(true);
     setFortuneOpen(true);
     try {
-      const revealDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 150
-        : 1700;
+      fortuneTimers.current = [0.28, 0.65].map((fraction, phase) =>
+        setTimeout(() => {
+          if (fortuneAttempt.current === attempt) setFortunePhase(phase + 1);
+        }, revealDuration * fraction),
+      );
       const [result] = await Promise.all([
         fortune?.day === torontoDay()
           ? Promise.resolve(fortune)
           : api<DailyFortune>('/guest/fortune', 'guest', {}),
         new Promise<void>((resolve) => window.setTimeout(resolve, revealDuration)),
       ]);
+      if (fortuneAttempt.current !== attempt) return;
       setFortune(result);
+      fortuneSound.current?.();
+      fortuneSound.current = playFortuneSound(true);
     } catch (err) {
-      setFortuneOpen(false);
+      if (fortuneAttempt.current !== attempt) return;
+      changeFortuneOpen(false);
       toast.error((err as Error).message);
     } finally {
+      if (fortuneAttempt.current === attempt) {
+        setDrawing(false);
+        fortuneBusy.current = false;
+        fortuneTimers.current.forEach(clearTimeout);
+      }
+    }
+  }
+  function changeFortuneOpen(open: boolean) {
+    setFortuneOpen(open);
+    if (!open) {
+      fortuneAttempt.current++;
+      fortuneBusy.current = false;
+      fortuneTimers.current.forEach(clearTimeout);
+      fortuneSound.current?.();
       setDrawing(false);
+      requestAnimationFrame(() => fortuneTrigger.current?.focus({ preventScroll: true }));
     }
   }
   const event = data?.event;
@@ -335,12 +383,23 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               <Rsvp data={data} onSaved={reload} />
             </div>
             {event.features.hafez && (
-              <div id="hafez" className="winter-hafez">
-                <FortuneBook opening={drawing} />
+              <div id="hafez" className="winter-hafez fortune-lounge">
+                <div className="fortune-lounge-art">
+                  <span className="fortune-lounge-orbit" aria-hidden="true" />
+                  <span className="fortune-lounge-star star-a" aria-hidden="true">
+                    ✦
+                  </span>
+                  <span className="fortune-lounge-star star-b" aria-hidden="true">
+                    ✧
+                  </span>
+                  <FortuneBook opening={drawing} interactive />
+                </div>
                 <h2>حافظ، برای امروز.</h2>
-                <p className="muted">هر خانواده، هر روز یک فال.</p>
+                <p className="fortune-lounge-copy">یه نیت توی دلتون کنید؛ باقی‌ش با حافظ.</p>
                 <Button
                   variant="outline"
+                  className="fortune-intention-button"
+                  ref={fortuneTrigger}
                   disabled={drawing || event.status !== 'open'}
                   onClick={drawFortune}
                 >
@@ -369,11 +428,11 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           </footer>
         </>
       )}
-      <Dialog open={fortuneOpen} onOpenChange={setFortuneOpen}>
+      <Dialog open={fortuneOpen} onOpenChange={changeFortuneOpen}>
         <DialogContent
           className={`winter-fortune-dialog fortune-ceremony ${drawing ? 'is-unveiling' : 'is-revealed'}`}
         >
-          <div className="fortune-reveal-stage" aria-hidden="true">
+          <div className={`fortune-reveal-stage fortune-phase-${fortunePhase}`} aria-hidden="true">
             <div className="fortune-golden-halo" />
             <div className="fortune-orbit-dust">
               {Array.from({ length: 12 }, (_, i) => (
@@ -389,23 +448,41 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
             </div>
             <FortuneBook opening={drawing} />
             <Sparkles className="fortune-star" size={24} />
+            <span className="fortune-light-trail trail-one" />
+            <span className="fortune-light-trail trail-two" />
           </div>
-          <DialogTitle>{drawing ? 'یک نیت، یک غزل…' : 'این فال امروز شماست'}</DialogTitle>
-          <DialogDescription>
+          <DialogTitle>
             {drawing
-              ? 'چند لحظه، فقط به نیتتان فکر کنید.'
-              : 'برای فال بعدی، فردا سر بزنید. روز تازه به وقت تورنتو شروع می‌شود.'}
+              ? ['چشم‌ها رو ببندید، نیت کنید…', 'حافظ داره ورق می‌خوره…', 'این غزل، برای شماست…'][
+                  fortunePhase
+                ]
+              : 'این فال امروز شماست'}
+          </DialogTitle>
+          <DialogDescription>
+            {drawing ? 'چند لحظه، فقط شما و نیتتون.' : 'برای فال بعدی، فردا سر بزنید.'}
           </DialogDescription>
           {drawing && (
-            <p className="fortune-reveal-status" role="status">
-              در حال گشودن دیوان<span aria-hidden="true"> ✦</span>
-            </p>
+            <div className="fortune-ceremony-progress">
+              <span className="fortune-progress-line" aria-hidden="true">
+                <i />
+              </span>
+              <p className="fortune-reveal-status" role="status">
+                در حال گشودن دیوان<span aria-hidden="true"> ✦</span>
+              </p>
+              <span className="fortune-progress-stars" aria-hidden="true">
+                {[0, 1, 2].map((step) => (
+                  <i className={fortunePhase >= step ? 'is-lit' : ''} key={step}>
+                    ✦
+                  </i>
+                ))}
+              </span>
+            </div>
           )}
           {!drawing && poem && (
             <div className="fortune-revealed-poem">
               <blockquote className="fortune-poem">
-                {poem.poem.split('\n').map((line) => (
-                  <span key={line}>
+                {poem.poem.split('\n').map((line, index) => (
+                  <span className={`fortune-ink-line ink-line-${index}`} key={line}>
                     {line}
                     <br />
                   </span>
@@ -419,6 +496,13 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               >
                 غزل {number(poem.ghazal)} · خواندن در گنجور
               </a>
+              <Button
+                variant="outline"
+                className="fortune-return"
+                onClick={() => changeFortuneOpen(false)}
+              >
+                برگشت به دورهمی
+              </Button>
             </div>
           )}
         </DialogContent>

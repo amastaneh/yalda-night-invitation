@@ -4424,3 +4424,659 @@
     transform: none;
   }
 }
+/* A small reading room for the daily Hafez ritual. */
+.winter-page .winter-hafez.fortune-lounge {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 30px 26px 32px;
+  border-radius: 24px;
+  border: 1px solid #b59a6566;
+  background:
+    radial-gradient(ellipse at 50% 24%, #6c79514d, transparent 65%),
+    linear-gradient(145deg, #28493c, #17372e);
+  color: #f7ecd2;
+  box-shadow:
+    inset 0 0 0 6px #d7b36709,
+    0 16px 40px #10271c16;
+  text-align: center;
+}
+.fortune-lounge::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #c5a5672b;
+  border-radius: 15px;
+  pointer-events: none;
+}
+.fortune-lounge-art {
+  position: relative;
+  width: 100%;
+  height: 245px;
+  display: grid;
+  place-items: center;
+}
+.fortune-lounge-orbit {
+  position: absolute;
+  width: 224px;
+  height: 224px;
+  border: 1px solid #dfc38624;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e3c6871a, transparent 68%);
+}
+.fortune-lounge-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px dashed #dfc38620;
+  border-radius: 50%;
+}
+.fortune-lounge-star {
+  position: absolute;
+  color: #e3c687;
+  animation: lounge-star-glow 4s ease-in-out infinite;
+  pointer-events: none;
+}
+.fortune-lounge-star.star-a {
+  top: 28px;
+  right: 17%;
+  font-size: 23px;
+}
+.fortune-lounge-star.star-b {
+  bottom: 22px;
+  left: 18%;
+  font-size: 31px;
+  animation-delay: -2s;
+}
+.fortune-lounge h2 {
+  margin: 14px 0 8px;
+  color: #fff0ce;
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.45;
+}
+.fortune-lounge .fortune-lounge-copy {
+  color: #e4dec8;
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 0;
+}
+.fortune-lounge .fortune-intention-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 54px;
+  width: min(100%, 270px);
+  margin: 24px 0 0;
+  padding: 12px 22px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 15px;
+  border: 1px solid #f1d69b;
+  color: #284334;
+  background: linear-gradient(110deg, #e4c789, #faeac1, #dec080);
+  box-shadow: 0 5px 18px #070f1130;
+  transition:
+    transform 0.22s,
+    box-shadow 0.22s;
+}
+.fortune-intention-button::after {
+  content: '';
+  position: absolute;
+  inset: -60% auto -60% -60%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, #fff8, transparent);
+  transform: skewX(-20deg) translateX(-300%);
+  animation: fortune-invitation-shine 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.fortune-lounge .fortune-tomorrow {
+  color: #e7d4a6;
+  font-size: 13px;
+  margin: 18px 0 0;
+  line-height: 1.9;
+}
+.fortune-book-toy {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 20px;
+}
+.fortune-book-toy:focus-visible {
+  outline: 2px solid #e7cb8a;
+  outline-offset: 4px;
+}
+.fortune-lounge-art .fortune-book {
+  height: 235px;
+  margin: 0;
+}
+.fortune-lounge-art .fortune-book-frame {
+  width: 146px;
+  height: 195px;
+}
+.fortune-lounge-art .fortune-book-cover {
+  width: 146px;
+  height: 195px;
+}
+.fortune-lounge-art .fortune-book-cover strong {
+  font-size: 40px;
+  line-height: 1.25;
+}
+.fortune-book-frame {
+  transition: transform 0.45s;
+}
+.fortune-book-paper.paper-leaf {
+  z-index: 2;
+}
+.fortune-book-paper.leaf-two {
+  transform: translateX(-2px);
+}
+.fortune-book-paper.leaf-three {
+  transform: translateX(-4px);
+}
+.fortune-book-paper.leaf-three span {
+  font-family: var(--font-lateef), serif;
+  font-size: 18px;
+}
+.book-peeking .fortune-book-cover {
+  animation: hafez-cover-open 2.6s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.book-peeking .paper-turn {
+  animation: hafez-leaf-turn 2.6s ease-in-out both;
+}
+.book-peeking .leaf-two {
+  animation: hafez-leaf-turn 2.6s 0.16s ease-in-out both;
+}
+.book-peeking .leaf-three {
+  animation: hafez-leaf-turn 2.6s 0.32s ease-in-out both;
+}
+.book-seeking .fortune-book-cover,
+.book-seeking .fortune-book-paper {
+  animation-iteration-count: infinite;
+}
+.winter-fortune-dialog.fortune-ceremony {
+  width: min(640px, calc(100vw - 32px));
+  max-width: 640px;
+  min-height: min(540px, calc(100svh - 32px));
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  padding: 32px 30px 28px;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 15%, #fff5da, transparent 60%),
+    linear-gradient(145deg, #eee4cb, #e7ddc4);
+  text-align: center;
+}
+.fortune-ceremony .fortune-reveal-stage {
+  height: 245px;
+  margin: 0 0 24px;
+  transition: height 0.5s ease;
+}
+.fortune-reveal-stage .fortune-book {
+  height: 235px;
+}
+.fortune-reveal-stage .fortune-book-frame {
+  width: 132px;
+  height: 178px;
+}
+.fortune-reveal-stage .fortune-book-cover {
+  width: 132px;
+  height: 178px;
+}
+.fortune-reveal-stage .fortune-book-cover strong {
+  font-size: 35px;
+}
+.fortune-ceremony .fortune-golden-halo {
+  inset: 0 4%;
+  background: radial-gradient(ellipse, #efc67566, #cfab6533 40%, transparent 70%);
+}
+.fortune-ceremony.is-unveiling .fortune-book-frame {
+  animation: fortune-book-seek 3.4s ease-in-out infinite;
+}
+.fortune-light-trail {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 90px;
+  border: 1px solid transparent;
+  border-top-color: #c49948aa;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-25deg);
+}
+.is-unveiling .fortune-light-trail {
+  animation: fortune-trail-orbit 2.4s ease-in-out infinite;
+}
+.is-unveiling .trail-two {
+  animation-delay: -1.2s;
+  width: 250px;
+  transform: translate(-50%, -50%) rotate(30deg);
+}
+.fortune-ceremony h2 {
+  font-size: clamp(27px, 4vw, 36px);
+  line-height: 1.6;
+  color: #254230;
+  margin: 0 0 10px;
+}
+.fortune-ceremony > p {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #586047;
+  margin: 0;
+}
+.fortune-ceremony-progress {
+  margin-top: 26px;
+}
+.fortune-progress-line {
+  display: block;
+  width: min(230px, 75%);
+  height: 3px;
+  margin: 0 auto;
+  background: #c4b48f55;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.fortune-progress-line i {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #a17a32, #e9c476);
+  animation: fortune-progress-pass 1.5s ease-in-out infinite;
+}
+.fortune-ceremony .fortune-reveal-status {
+  font-size: 14px;
+  margin: 15px 0 8px;
+}
+.fortune-progress-stars {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  color: #cec2a1;
+}
+.fortune-progress-stars i {
+  font-style: normal;
+  transition:
+    color 0.4s,
+    transform 0.4s;
+}
+.fortune-progress-stars i.is-lit {
+  color: #99732d;
+  transform: scale(1.2);
+}
+.fortune-ceremony.is-revealed .fortune-reveal-stage {
+  height: 105px;
+  margin-bottom: 14px;
+}
+.is-revealed .fortune-reveal-stage .fortune-book {
+  height: 105px;
+}
+.is-revealed .fortune-reveal-stage .fortune-book-frame {
+  transform: rotate(-8deg) scale(0.56);
+}
+.is-revealed .fortune-reveal-stage .fortune-star {
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  left: calc(50% - 8px);
+}
+.fortune-ceremony .fortune-poem {
+  border: 1px solid #bd9d5b70;
+  border-radius: 18px;
+  padding: 24px 18px;
+  margin: 24px 0 20px;
+  background: linear-gradient(150deg, #fff9eccc, #fbf0d84d);
+  box-shadow: inset 0 0 0 5px #fffdf036;
+  font-size: clamp(32px, 5vw, 42px);
+  line-height: 1.85;
+  color: #314b35;
+}
+.fortune-poem .fortune-ink-line {
+  display: block;
+  text-wrap: balance;
+  animation: fortune-ink-appear 0.9s ease-out both;
+}
+.fortune-ink-line.ink-line-1 {
+  animation-delay: 0.2s;
+}
+.fortune-poem .fortune-ink-line br {
+  display: none;
+}
+.fortune-revealed-poem .text-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px;
+  font-size: 14px;
+}
+.fortune-ceremony .fortune-return {
+  display: flex;
+  justify-content: center;
+  margin: 16px auto 0;
+  min-height: 48px;
+  border-radius: 13px;
+  padding: 10px 22px;
+  font-size: 15px;
+  background: #345740;
+  color: #fff5df;
+  border-color: #345740;
+}
+@keyframes hafez-cover-open {
+  0%,
+  100% {
+    transform: rotateY(0);
+  }
+  20%,
+  78% {
+    transform: rotateY(112deg);
+  }
+}
+@keyframes hafez-leaf-turn {
+  0%,
+  12%,
+  100% {
+    transform: rotateY(0);
+  }
+  48%,
+  70% {
+    transform: rotateY(95deg);
+  }
+}
+@keyframes fortune-book-seek {
+  0%,
+  100% {
+    transform: rotate(-10deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-8px);
+  }
+}
+@keyframes fortune-trail-orbit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) rotate(-40deg) scale(0.7);
+  }
+  45% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -65%) rotate(140deg) scale(1.1);
+  }
+}
+@keyframes fortune-progress-pass {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+@keyframes fortune-ink-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+@keyframes lounge-star-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes fortune-invitation-shine {
+  0%,
+  75% {
+    transform: skewX(-20deg) translateX(-300%);
+  }
+  95%,
+  100% {
+    transform: skewX(-20deg) translateX(650%);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .fortune-lounge .fortune-intention-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px #050f1144;
+  }
+}
+.fortune-lounge .fortune-intention-button:active {
+  transform: scale(0.97);
+}
+@media (max-width: 640px) {
+  .winter-page .winter-hafez.fortune-lounge {
+    padding: 24px 20px 28px;
+  }
+  .fortune-lounge-art {
+    height: 220px;
+  }
+  .fortune-lounge-art .fortune-book {
+    height: 215px;
+  }
+  .fortune-lounge-art .fortune-book-frame,
+  .fortune-lounge-art .fortune-book-cover {
+    width: 133px;
+    height: 178px;
+  }
+  .fortune-lounge h2 {
+    font-size: 32px;
+    margin-top: 12px;
+  }
+  .winter-fortune-dialog.fortune-ceremony {
+    padding: 28px 18px 22px;
+  }
+  .fortune-ceremony .fortune-reveal-stage {
+    height: 215px;
+    margin-bottom: 18px;
+  }
+  .fortune-reveal-stage .fortune-book {
+    height: 210px;
+  }
+  .fortune-ceremony .fortune-poem {
+    padding: 20px 12px;
+    font-size: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fortune-lounge-star,
+  .fortune-intention-button::after,
+  .book-peeking .fortune-book-cover,
+  .book-peeking .fortune-book-paper,
+  .fortune-ceremony .fortune-book-frame,
+  .fortune-light-trail,
+  .fortune-progress-line i,
+  .fortune-ink-line {
+    animation: none !important;
+  }
+  .fortune-ceremony .fortune-reveal-stage,
+  .fortune-progress-stars i,
+  .fortune-lounge .fortune-intention-button {
+    transition: none;
+  }
+}
+/* Hafez detail fixes: keep the established green-and-gold presentation. */
+.fortune-book-frame .fortune-book-cover {
+  z-index: 5;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  transform-style: preserve-3d;
+  transform: translateZ(5px);
+}
+.fortune-cover-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #ecd69f;
+  background: linear-gradient(110deg, #234737, #3e6450 78%, #153b2c 79%, #31553f 85%);
+  border: 3px double #ab9156;
+  border-inline-end: 7px solid #e9e0c9;
+  border-radius: 2px 5px 5px 2px;
+  outline: 1px solid #47634e;
+  box-shadow: 12px 15px 25px -12px #1e372d80;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.cover-outside {
+  transform: translateZ(0.6px);
+}
+.cover-inside {
+  transform: rotateY(180deg) translateZ(0.6px);
+  border-inline-end: 3px double #ab9156;
+  background: radial-gradient(ellipse, #527158, #234737 80%);
+}
+.fortune-cover-face > span {
+  font-size: 22px;
+}
+.cover-inside > span {
+  font-size: 35px;
+  opacity: 0.6;
+}
+.fortune-book-paper {
+  transform-style: preserve-3d;
+}
+.fortune-lounge-art .book-peeking .fortune-book-frame {
+  transform: translateX(-42px) rotate(-8deg);
+}
+.fortune-book-paper > span {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0.4px);
+}
+.book-peeking .leaf-two {
+  animation: hafez-leaf-two 2.6s ease-in-out both;
+}
+.book-peeking .leaf-three {
+  animation: hafez-leaf-three 2.6s ease-in-out both;
+}
+.book-seeking .leaf-two,
+.book-seeking .leaf-three {
+  animation-iteration-count: infinite;
+}
+@keyframes hafez-cover-open {
+  0%,
+  100% {
+    transform: translateZ(5px) rotateY(0);
+  }
+  20%,
+  86% {
+    transform: translateZ(5px) rotateY(145deg);
+  }
+}
+@keyframes hafez-leaf-turn {
+  0%,
+  22%,
+  72%,
+  100% {
+    transform: translateZ(3px) rotateY(0);
+  }
+  48%,
+  52% {
+    transform: translateZ(3px) rotateY(120deg);
+  }
+}
+@keyframes hafez-leaf-two {
+  0%,
+  28%,
+  77%,
+  100% {
+    transform: translateZ(2px) rotateY(0);
+  }
+  54%,
+  58% {
+    transform: translateZ(2px) rotateY(120deg);
+  }
+}
+@keyframes hafez-leaf-three {
+  0%,
+  34%,
+  82%,
+  100% {
+    transform: translateZ(1px) rotateY(0);
+  }
+  60%,
+  64% {
+    transform: translateZ(1px) rotateY(120deg);
+  }
+}
+.fortune-lounge .fortune-intention-button:hover:not(:disabled),
+.fortune-lounge .fortune-intention-button:focus-visible {
+  background: linear-gradient(110deg, #efd496, #fff0c9, #e9cc8e);
+  color: #203d2c;
+  border-color: #ffe4ac;
+}
+.fortune-ceremony .fortune-return:hover:not(:disabled),
+.fortune-ceremony .fortune-return:focus-visible {
+  background: #284b36;
+  color: #fff5df;
+  border-color: #284b36;
+}
+.fortune-intention-button:focus-visible,
+.fortune-return:focus-visible {
+  outline: 2px solid #b1853a;
+  outline-offset: 4px;
+}
+.fortune-ceremony .fortune-poem {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 16px 0;
+}
+.is-revealed .fortune-reveal-stage .fortune-book-frame {
+  animation: hafez-result-float 5s ease-in-out infinite;
+}
+.fortune-ceremony.is-revealed .fortune-golden-halo {
+  animation: fortune-halo-breathe 5s ease-in-out infinite;
+}
+.fortune-ceremony.is-revealed .fortune-orbit-dust i {
+  animation: fortune-dust-rise 4s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes hafez-result-float {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(0.56) translateY(0);
+  }
+  50% {
+    transform: rotate(-6deg) scale(0.56) translateY(-5px);
+  }
+}
+@media (min-width: 1280px) {
+  .winter-bottom {
+    align-items: stretch;
+  }
+  .winter-page .winter-hafez.fortune-lounge {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fortune-ceremony.is-revealed .fortune-book-frame,
+  .fortune-ceremony.is-revealed .fortune-golden-halo,
+  .fortune-ceremony.is-revealed .fortune-orbit-dust i {
+    animation: none !important;
+  }
+}

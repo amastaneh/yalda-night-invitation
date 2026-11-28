@@ -2,9 +2,12 @@
 
 let context: AudioContext | undefined;
 let muted = false;
+let fortuneAudio: HTMLAudioElement | undefined;
+let fortuneSoundVersion = 0;
 
 export function mutePartyEffects(value: boolean) {
   muted = value;
+  if (value) fortuneAudio?.pause();
 }
 
 // A tiny paper swish, generated locally and played only after a deliberate action.
@@ -55,4 +58,23 @@ export function playCardSound(confirmed = false) {
   } catch {
     // Audio is optional; restricted browsers keep the full visual interaction.
   }
+}
+
+// The short WAV effects also work on browsers without a usable Web Audio context.
+export function playFortuneSound(reveal = false, duration = 3.4): () => void {
+  if (muted || typeof window === 'undefined') return () => {};
+  const file = reveal ? 'fortune-reveal.wav' : 'fortune-wheel.wav';
+  const player = (fortuneAudio ??= new Audio());
+  const version = ++fortuneSoundVersion;
+  player.src = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/audio/${file}`;
+  player.volume = 0.22;
+  player.playbackRate = reveal ? 1 : Math.min(4, 3.4 / Math.max(0.15, duration));
+  void player.play().catch(() => {});
+  return () => {
+    if (version !== fortuneSoundVersion) return;
+    fortuneSoundVersion++;
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  };
 }
