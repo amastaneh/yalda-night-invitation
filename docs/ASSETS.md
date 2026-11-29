@@ -2,7 +2,15 @@
 
 ## Current winter invitation
 
-The four-track soundtrack starts with a shuffled selection, plays each track once per shuffled cycle, and retains the small next/mute controls at 20% volume. The host supplied the two new recordings: [«خانوم یلدا» by Babak Afra](https://dls.musics-fa.com/tagdl/99/Babak%20Afra%20-%20Yalda%20%28128%29.mp3) and [«شب طولانی» by Ali Molaei](https://irsv.upmusics.com/Tracks/Songs/Ali%20Molaei%20-%20Shabe%20Toolani%20128%20%28UpMusic%29.mp3). They are stored as `babak-afra-yalda.mp3` and `ali-molaei-shabe-toolani.mp3` for consistent same-origin playback. Artist recordings are third-party media, distinct from the original synthesized fortune effects below.
+The five-track soundtrack starts with a shuffled selection, plays each recording once per shuffled cycle, and retains the small next/mute controls at 20% volume. A new shuffle avoids immediately repeating the previous song. The host supplied these recordings; local files in `apps/web/public/audio/` provide consistent same-origin playback. Artist recordings are third-party media, distinct from the original synthesized fortune effects below.
+
+| Recording   | Artist        | Local file                     | Host-supplied source                                                                                       |
+| ----------- | ------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| خونهٔ ما     | مرجان فرساد   | `khooneye-ma.mp3`              | [MP3](https://dl.mokhtalefmusic.com/music/1400/06/16/Khooneye%20Ma%20-%20128.mp3)                          |
+| خواب پاییزی | فریبرز لاچینی | `autumn-slumber.mp3`           | [MP3](https://dl.musicdel.ir/Music/1400/08/fariborz_lachini_paeez_talaei%20128.mp3)                        |
+| خانوم یلدا  | بابک افرا     | `babak-afra-yalda.mp3`         | [MP3](https://dls.musics-fa.com/tagdl/99/Babak%20Afra%20-%20Yalda%20%28128%29.mp3)                         |
+| شب طولانی   | علی مولایی    | `ali-molaei-shabe-toolani.mp3` | [MP3](https://irsv.upmusics.com/Tracks/Songs/Ali%20Molaei%20-%20Shabe%20Toolani%20128%20%28UpMusic%29.mp3) |
+| فال خوش     | امیر عظیمی    | `amir-azimi-faale-khosh.mp3`   | [MP3](https://dl.rozmusic.com/Music/1399/09/27/Amir%20Azimi%20-%20Faale%20Khosh%20%28128%29.mp3)           |
 
 `docs/screenshots/` contains browser captures of the current interface for the GitHub README. The captures use an isolated in-memory guest session and omit guest names, invitation URLs, contact details and vehicle records.
 

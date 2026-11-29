@@ -30,7 +30,7 @@ Family RSVP · Playful gift cards · A daily Hafez ritual
 | **Gift cards that turn over**     | Explore a dessert, pastry, gift card or pin. Choices are optional, limited to two per family, and share real capacity limits.                                                          |
 | **A daily moment with Hafez**     | Browse the book, make an intention and reveal a couplet with light, page motion and a short sound effect. The same family receives the same fortune throughout a Toronto calendar day. |
 | **The practical details**         | Persian and Gregorian dates, local time, directions and calendar downloads. Optional vehicle details help arrange parking.                                                             |
-| **A simple host view**            | Read attendance, contributions and parking details, search families and copy invitation links.                                                                                         |
+| **A host workspace**              | Filter attendance, view contributions and parking, and sign in to add families or edit members and their choices.                                                                      |
 
 ![Four interactive contribution cards on the desktop invitation](docs/screenshots/gift-cards.png)
 
@@ -39,6 +39,18 @@ Family RSVP · Playful gift cards · A daily Hafez ritual
 </div>
 
 _Screenshots show the interface without guest names, invitation links, contact details or vehicle records._
+
+## Music · موسیقی دورهمی
+
+| آهنگ        | خواننده / آهنگ‌ساز |
+| ----------- | ------------------ |
+| خونهٔ ما     | مرجان فرساد        |
+| خواب پاییزی | فریبرز لاچینی      |
+| خانوم یلدا  | بابک افرا          |
+| شب طولانی   | علی مولایی         |
+| فال خوش     | امیر عظیمی         |
+
+Playback starts with a random track at **20% volume**. Each recording plays once per shuffled cycle before a new order starts, without an immediate repeat. Guests can mute or skip with the small player controls. Playback may require a first tap, depending on the browser. See [asset sources](docs/ASSETS.md) for recording provenance.
 
 ## Run it locally
 
@@ -51,36 +63,36 @@ pnpm --filter @yalda/web dev
 
 Open `http://127.0.0.1:3000`. To preview a family invitation, use `/invite/<slug>/` with a slug from `config/guests.json`.
 
-**No database or credentials are needed for the current local invitation preview.** On localhost in development, family responses live in browser memory; refreshing clears attendance, gift, vehicle and fortune changes. Production uses the server API and persistent storage.
+**No database or credentials are needed for the default local invitation preview.** On localhost in development, family responses live in browser memory; refreshing clears changes. To test database persistence and host management, configure a separate Neon development branch and set `NEXT_PUBLIC_LOCAL_PARTY_MODE=live`. See the [Neon setup guide](docs/NEON.md).
 
 ## Make it your gathering
 
 Fixed content lives in small configuration files:
 
-| File                                                           | Edit it to change                                      |
-| -------------------------------------------------------------- | ------------------------------------------------------ |
-| [`config/event.json`](config/event.json)                       | Event title, date, venue, hosts and feature switches   |
-| [`config/guests.json`](config/guests.json)                     | Families, member names and unique six-digit slugs      |
-| [`config/venue-links.json`](config/venue-links.json)           | Building and parking directions                        |
-| [`config/hosting.json`](config/hosting.json)                   | Site URL and the host viewing path                     |
-| [`packages/shared/src/party.ts`](packages/shared/src/party.ts) | Gift types, capacities, suggestions and Hafez couplets |
+| File                                                           | Edit it to change                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`config/event.json`](config/event.json)                       | Event title, date, venue, hosts and feature switches                                 |
+| [`config/guests.json`](config/guests.json)                     | Initial roster for migration and offline previews; live families are managed in Neon |
+| [`config/venue-links.json`](config/venue-links.json)           | Building and parking directions                                                      |
+| [`config/hosting.json`](config/hosting.json)                   | Site URL and the host viewing path                                                   |
+| [`packages/shared/src/party.ts`](packages/shared/src/party.ts) | Gift types, capacities, suggestions and Hafez couplets                               |
 
-There is no guest-management interface to learn. Update the roster JSON to change invitations. RSVP works independently of gifts.
+With Neon configured, the host workspace manages families, member names, attendance, gifts and parking. New six-digit invitation links work immediately without another deployment. Existing invitation codes stay fixed when names change. RSVP works independently of gifts.
 
 ## Production storage
 
-The Next.js app deploys on **Vercel**. Its server-only `/api/party` route reads and writes encrypted response JSON on a separate GitHub data branch. SHA-based retries recheck shared gift capacity when guests save at the same time.
+The Next.js app deploys on **Vercel**. With `DATABASE_URL` configured, the server-only `/api/party` route uses **PostgreSQL on Neon**, through a pooled `pg` connection attached to Vercel's function lifecycle. Transactions serialize party mutations and database triggers enforce shared gift capacity and the two-gift limit. The host workspace uses a private password and an expiring HttpOnly session cookie.
 
 ```mermaid
 flowchart LR
     Guest[Family invitation] --> API[Next.js server API]
-    Host[Read-only host view] --> API
-    API --> Data[Encrypted JSON on the data branch]
+    Host[Host management workspace] --> API
+    API --> Data[PostgreSQL on Neon]
 ```
 
-Set `GITHUB_TOKEN` and `PARTY_DATA_ENCRYPTION_KEY` in Vercel's server environment. Keep the encryption key stable across deployments, and keep credentials out of `NEXT_PUBLIC_*` variables. Application deployments use `main`; the response branch is managed separately.
+Set `DATABASE_URL` and `HOST_ADMIN_PASSWORD` in Vercel's server environment. Keep credentials out of `NEXT_PUBLIC_*` variables. The Neon project stays on **Free**, with automatic idle suspension and no paid services enabled. Free quotas still apply; exhaustion can suspend access rather than automatically purchasing a paid plan.
 
-Follow the [GitHub JSON setup guide](docs/GITHUB-JSON.md) for repository permissions, encryption, environment variables and deployment. The earlier Workers/D1 and Google Sheets integrations remain in the repository as legacy workflows; they are not required for the current invitation preview.
+Follow the [Neon setup and migration guide](docs/NEON.md). Without `DATABASE_URL`, the previous [GitHub JSON adapter](docs/GITHUB-JSON.md) remains available for the deployment transition. Switch production only after importing and verifying existing responses. Workers/D1 and Google Sheets remain as legacy workflows.
 
 ## Quality and interaction standards
 

@@ -44,7 +44,7 @@ export async function requestApi<T>(
         : JSON.stringify(data),
     redirect: 'follow',
     cache: 'no-store',
-    credentials: 'omit',
+    credentials: endpoint.startsWith('/api/party') ? 'same-origin' : 'omit',
     referrerPolicy: 'no-referrer',
   });
   if (!direct && response.ok && response.headers.get('Content-Type')?.includes('text/csv'))
@@ -59,7 +59,11 @@ export async function requestApi<T>(
     if (typeof status !== 'number' || !Number.isInteger(status) || status < 200 || status >= 300) {
       if (status === 403 && !endpoint.startsWith('/api/party'))
         throw new Error('اتصال شیت هنوز به نسخهٔ جدید به‌روزرسانی نشده است.');
-      throw new Error(result?.data?.error || result?.error || 'ارتباط با شیت برقرار نشد.');
+      const error = new Error(
+        result?.data?.error || result?.error || 'ارتباط برقرار نشد.',
+      ) as Error & { status?: number };
+      error.status = status;
+      throw error;
     }
     return result?.data as T;
   }

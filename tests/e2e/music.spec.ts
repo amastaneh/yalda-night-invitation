@@ -1,6 +1,6 @@
 import { test, expect, invitationPath } from './party-fixture';
 
-test('the shuffled playlist plays all four real recordings and respects a deliberate pause', async ({
+test('the shuffled playlist plays all five real recordings and respects a deliberate pause', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -12,7 +12,7 @@ test('the shuffled playlist plays all four real recordings and respects a delibe
   await expect(player).toBeVisible();
   await expect(audio).toHaveAttribute('src', '/audio/khooneye-ma.mp3');
   const heard = new Set<string>();
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const source = (await audio.getAttribute('src'))!;
     heard.add(source);
     expect(await audio.evaluate((el: HTMLAudioElement) => el.volume)).toBe(0.2);
@@ -25,7 +25,7 @@ test('the shuffled playlist plays all four real recordings and respects a delibe
     await expect
       .poll(() => audio.evaluate((el: HTMLAudioElement) => el.duration))
       .toBeGreaterThan(30);
-    if (i < 3) {
+    if (i < 4) {
       await audio.evaluate((el: HTMLAudioElement) => {
         el.currentTime = el.duration - 0.2;
       });
@@ -38,6 +38,7 @@ test('the shuffled playlist plays all four real recordings and respects a delibe
       '/audio/autumn-slumber.mp3',
       '/audio/babak-afra-yalda.mp3',
       '/audio/ali-molaei-shabe-toolani.mp3',
+      '/audio/amir-azimi-faale-khosh.mp3',
     ]),
   );
   const previous = await audio.getAttribute('src');

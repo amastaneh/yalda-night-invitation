@@ -262,12 +262,17 @@ test('readonly host page shows all families and searches without edit controls',
           writable: true,
           families: guests.map((f, i) => ({
             ...f,
-            gifts: i === 0 ? ['pin'] : [],
+            gifts: i === 0 ? ['pin'] : i === 2 ? ['pomegranate'] : [],
+            giftDetails: i === 2 ? { pomegranate: 'ژله انار' } : {},
             vehicle:
               i === 0
                 ? { brand: 'Toyota', model: 'Corolla', color: 'سفید', plate: 'TEST 123' }
                 : null,
-            members: f.members.map((name) => ({ name, status: i === 0 ? 'attending' : 'pending' })),
+            members: f.members.map((name, member) => ({
+              name,
+              status:
+                i === 0 ? (member === 0 ? 'attending' : 'declined') : i === 1 ? 'maybe' : 'pending',
+            })),
           })),
         },
       },
@@ -278,16 +283,52 @@ test('readonly host page shows all families and searches without edit controls',
   await expect(page.locator('.host-family')).toHaveCount(guests.length);
   await expect(page.locator('.host-family').first()).toContainText('پین شیر و خورشید');
   await expect(page.locator('.host-family').first()).toContainText('TEST 123');
-  await page.getByRole('button', { name: 'خودروها (۱)', exact: true }).click();
+  await expect(page.locator('.host-family').first()).toContainText('پاسخ حضور ثبت شده');
+  await expect(page.locator('.host-family').nth(2)).toContainText('بی‌پاسخ');
+  await expect(page.locator('.host-family').nth(2)).toContainText('ژله انار');
+  await page.getByRole('combobox', { name: 'فیلتر وضعیت حضور' }).selectOption('attending');
   await expect(page.locator('.host-family')).toHaveCount(1);
-  await page.getByRole('button', { name: 'خودروها (۱)', exact: true }).click();
+  await page.getByRole('combobox', { name: 'فیلتر وضعیت حضور' }).selectOption('declined');
+  await expect(page.locator('.host-family')).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'فیلتر وضعیت حضور' }).selectOption('all');
+  await page.getByRole('button', { name: 'پارکینگ ۱', exact: true }).click();
+  await expect(page.locator('.host-car-list article')).toHaveCount(1);
+  await expect(page.locator('.host-car-list')).toContainText('TEST 123');
+  await page.getByRole('button', { name: 'چه کسی چی می‌آورد', exact: true }).click();
+  const dessertRegister = page
+    .locator('.host-gift-register article')
+    .filter({ hasText: 'دسر انار' });
+  await expect(dessertRegister).toContainText('ژله انار');
+  await expect(dessertRegister).toContainText('حضور قطعی نشده');
+  await expect(dessertRegister.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await page.getByRole('button', { name: /^خانواده‌ها/ }).click();
   await expect(page.getByRole('button', { name: /افزودن|ویرایش|حذف/ })).toHaveCount(0);
   await page.getByRole('textbox', { name: 'جست‌وجوی مهمان' }).fill('دلاوریان');
   await expect(page.locator('.host-family')).toHaveCount(1);
+  await page.getByRole('button', { name: 'پارکینگ ۱', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('خودرویی با این مشخصات پیدا نشد.');
+  await page.getByRole('textbox', { name: 'جست‌وجوی مهمان' }).fill('');
+  await page.getByRole('button', { name: /^خانواده‌ها/ }).click();
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
       .toBe(false);
+    await page.getByRole('button', { name: 'چه کسی چی می‌آورد', exact: true }).click();
+    await expect(page.locator('.host-gift-register')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
+      false,
+    );
+    await page.getByRole('button', { name: 'پارکینگ ۱', exact: true }).click();
+    await expect(page.locator('.host-car-list')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
+      false,
+    );
+    await page.getByRole('button', { name: /^خانواده‌ها/ }).click();
   }
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations.filter(
+      (v) => v.impact === 'serious' || v.impact === 'critical',
+    ),
+  ).toEqual([]);
 });
