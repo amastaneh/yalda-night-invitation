@@ -5110,7 +5110,8 @@
   box-shadow:
     0 6px 16px #102b252b,
     0 3px 0 -1px #c3ae7c;
-  transition: transform 0.3s;
+  transform-origin: 50% 5px;
+  animation: calendar-leaf-breeze 6s ease-in-out infinite;
 }
 .venue-date-leaf::before,
 .venue-date-leaf::after {
@@ -5281,9 +5282,16 @@
   outline: 2px solid #d5ad59;
   outline-offset: 3px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .time-keepsake:hover .venue-date-leaf {
-    transform: translateY(-2px) rotate(2deg);
+@keyframes calendar-leaf-breeze {
+  0%,
+  100% {
+    transform: perspective(600px) rotateX(6deg) rotateZ(-3deg);
+  }
+  35% {
+    transform: perspective(600px) rotateX(-7deg) rotateZ(3.5deg);
+  }
+  70% {
+    transform: perspective(600px) rotateX(3deg) rotateZ(-1.5deg);
   }
 }
 @media (min-width: 641px) and (max-width: 1279px) {
@@ -5341,6 +5349,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .venue-date-leaf {
+    animation: none;
+  }
   .venue-date-leaf,
   .time-keepsake .calendar-chevron {
     transition: none;
