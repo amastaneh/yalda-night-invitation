@@ -1,4 +1,5 @@
-import { Admin } from '@/components/admin';
+import { HostOverview } from '@/components/host-overview';
+import hosting from '../../../../../config/hosting.json';
 export default function Page() {
-  return <Admin />;
+  return <HostOverview accessKey={hosting.hostPath} guests={[]} siteUrl={hosting.siteUrl} />;
 }

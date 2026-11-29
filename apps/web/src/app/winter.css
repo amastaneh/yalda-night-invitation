@@ -6154,6 +6154,9 @@
   border: 1px solid #bbc9b5;
   border-radius: 8px;
   background: #fff;
+  color: #253d34;
+  caret-color: #253d34;
+  font-size: 16px;
 }
 .host-editor {
   max-width: 680px;
@@ -6264,4 +6267,49 @@
   .host-manage-toolbar {
     gap: 10px;
   }
+}
+
+/* Keep host forms independent of the invitation's dark theme. */
+.host-console,
+.host-editor {
+  color-scheme: light;
+  --background: #fffdf6;
+  --foreground: #253d34;
+  --muted: #64716a;
+  --border: #c3ceba;
+  --gold: #8d7138;
+  --error: #a01c38;
+}
+.host-login input:focus-visible {
+  border-color: #416d48;
+  outline: 2px solid #416d48;
+  outline-offset: 2px;
+}
+.host-login input:autofill {
+  -webkit-text-fill-color: #253d34;
+  caret-color: #253d34;
+}
+.host-login input::selection {
+  background: #c9ddcb;
+  color: #203e2c;
+}
+.winter-footer .footer-host {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: 8px;
+  padding-inline: 14px 4px;
+  border-inline-start: 1px solid #b8c6bd33;
+  color: #b8c6bd;
+  font-size: 11px;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.winter-footer .footer-host:hover {
+  color: #ebd9ac;
+}
+.winter-footer .footer-host:focus-visible {
+  outline: 1px solid #d6b776;
+  outline-offset: 3px;
+  border-radius: 4px;
 }

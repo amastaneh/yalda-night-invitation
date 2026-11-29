@@ -126,7 +126,11 @@ export function HostOverview({
           <p>
             {loaded
               ? `${fa(complete)} از ${fa(families.length)} خانواده پاسخ حضورشان را کامل ثبت کرده‌اند.`
-              : `در حال دریافت اطلاعات ${fa(guests.length)} خانواده…`}
+              : loginRequired
+                ? 'مدیریت حضور، پذیرایی و پارکینگ'
+                : guests.length
+                  ? `در حال دریافت اطلاعات ${fa(guests.length)} خانواده…`
+                  : 'در حال دریافت اطلاعات…'}
           </p>
         </div>
         <button
@@ -172,6 +176,7 @@ export function HostOverview({
             <input
               autoComplete="current-password"
               type="password"
+              dir="ltr"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
