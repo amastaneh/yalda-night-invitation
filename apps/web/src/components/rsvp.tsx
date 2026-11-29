@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Check, Heart, Plus, CarFront } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { vehicleExamples } from '@/lib/vehicle-display';
 import { rsvpSchema, type InvitationData, type Attendance } from '../../../../packages/shared/src';
 import { Button } from './ui/button';
 type FormValues = z.infer<typeof rsvpSchema>;
@@ -182,10 +183,30 @@ export function Rsvp({
                   <div className="vehicle-fields">
                     {(
                       [
-                        { key: 'brand', label: 'برند خودرو', placeholder: 'مثلاً Toyota', max: 60 },
-                        { key: 'model', label: 'مدل خودرو', placeholder: 'مثلاً Corolla', max: 80 },
-                        { key: 'color', label: 'رنگ خودرو', placeholder: 'مثلاً سفید', max: 40 },
-                        { key: 'plate', label: 'شمارهٔ پلاک', placeholder: 'ABCD 123', max: 20 },
+                        {
+                          key: 'brand',
+                          label: 'برند خودرو',
+                          placeholder: vehicleExamples.brand,
+                          max: 60,
+                        },
+                        {
+                          key: 'model',
+                          label: 'مدل خودرو',
+                          placeholder: vehicleExamples.model,
+                          max: 80,
+                        },
+                        {
+                          key: 'color',
+                          label: 'رنگ خودرو',
+                          placeholder: vehicleExamples.color,
+                          max: 40,
+                        },
+                        {
+                          key: 'plate',
+                          label: 'شمارهٔ پلاک',
+                          placeholder: vehicleExamples.plate,
+                          max: 20,
+                        },
                       ] as const
                     ).map((field) => (
                       <label key={field.key} htmlFor={`vehicle-${field.key}`}>
@@ -202,7 +223,7 @@ export function Rsvp({
                           placeholder={field.placeholder}
                           maxLength={field.max}
                           autoComplete="off"
-                          dir={field.key === 'plate' ? 'ltr' : undefined}
+                          dir="ltr"
                           aria-invalid={Boolean(form.formState.errors.vehicle?.[field.key])}
                         />
                         <small className="error-text" id={`vehicle-${field.key}-error`}>

@@ -34,7 +34,7 @@ test('Neon host can add and edit a family and use its new invitation immediately
     await dialog.getByRole('button', { name: 'ذخیرهٔ اطلاعات', exact: true }).click();
     await expect(dialog).not.toBeVisible();
     const family = page.locator('.host-family').filter({ hasText: 'خانوادهٔ آزمون موقت' });
-    await family.getByRole('button', { name: 'ویرایش خانواده', exact: true }).click();
+    await family.getByRole('button', { name: /^ویرایش خانواده/ }).click();
     await dialog.getByLabel('نام عضو 1', { exact: true }).fill('مهمان ویرایش‌شده');
     await dialog.getByLabel('کارت هدیه', { exact: true }).check();
     await dialog.getByLabel('پارکینگ نیاز دارند', { exact: true }).check();

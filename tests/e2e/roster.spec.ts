@@ -254,6 +254,16 @@ test('a roster family uses the guest API and persistent response flow', async ({
 test('readonly host page shows all families and searches without edit controls', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          (window as Window & { copiedText?: string }).copiedText = value;
+        },
+      },
+    });
+  });
   await page.route('**/api/party', (route) =>
     route.fulfill({
       json: {
@@ -283,7 +293,17 @@ test('readonly host page shows all families and searches without edit controls',
   await expect(page.locator('.host-family')).toHaveCount(guests.length);
   await expect(page.locator('.host-family').first()).toContainText('پین شیر و خورشید');
   await expect(page.locator('.host-family').first()).toContainText('TEST 123');
-  await expect(page.locator('.host-family').first()).toContainText('پاسخ حضور ثبت شده');
+  await expect(page.locator('.host-family').first()).toContainText('نمی‌آید');
+  await expect(page.locator('.host-family').nth(3)).not.toContainText('انتخاب نشده');
+  await expect(page.locator('.host-family').nth(3)).not.toContainText('درخواست نشده');
+  await page
+    .locator('.host-family')
+    .first()
+    .getByRole('button', { name: `کپی اطلاعات خودرو ${guests[0].name}`, exact: true })
+    .click();
+  expect(await page.evaluate(() => (window as Window & { copiedText?: string }).copiedText)).toBe(
+    'Toyota - Corolla - سفید - TEST 123',
+  );
   await expect(page.locator('.host-family').nth(2)).toContainText('بی‌پاسخ');
   await expect(page.locator('.host-family').nth(2)).toContainText('ژله انار');
   await page.getByRole('combobox', { name: 'فیلتر وضعیت حضور' }).selectOption('attending');
@@ -294,12 +314,18 @@ test('readonly host page shows all families and searches without edit controls',
   await page.getByRole('button', { name: 'پارکینگ ۱', exact: true }).click();
   await expect(page.locator('.host-car-list article')).toHaveCount(1);
   await expect(page.locator('.host-car-list')).toContainText('TEST 123');
+  await page
+    .getByRole('button', { name: `کپی اطلاعات خودرو ${guests[0].name}`, exact: true })
+    .click();
+  expect(await page.evaluate(() => (window as Window & { copiedText?: string }).copiedText)).toBe(
+    'Toyota - Corolla - سفید - TEST 123',
+  );
   await page.getByRole('button', { name: 'چه کسی چی می‌آورد', exact: true }).click();
   const dessertRegister = page
     .locator('.host-gift-register article')
     .filter({ hasText: 'دسر انار' });
   await expect(dessertRegister).toContainText('ژله انار');
-  await expect(dessertRegister).toContainText('حضور قطعی نشده');
+  await expect(dessertRegister).toContainText(guests[2].name);
   await expect(dessertRegister.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.getByRole('button', { name: /^خانواده‌ها/ }).click();
   await expect(page.getByRole('button', { name: /افزودن|ویرایش|حذف/ })).toHaveCount(0);

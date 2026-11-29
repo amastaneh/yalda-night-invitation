@@ -1,7 +1,18 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, RefreshCw, Search, Users, CarFront, Gift, ArrowUpLeft } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  RefreshCw,
+  Search,
+  Users,
+  CarFront,
+  Gift,
+  ArrowUpLeft,
+  Pencil,
+} from 'lucide-react';
 import { requestApi } from '@/lib/transport';
+import { formatVehicle } from '@/lib/vehicle-display';
 import { HostFamilyEditor, type ManagedFamily } from './host-family-editor';
 import {
   giftOptions,
@@ -31,14 +42,12 @@ const labels: Record<Attendance, string> = {
   pending: 'بی‌پاسخ',
 };
 const fa = (n: number) => n.toLocaleString('fa');
-function responseState(f: Family) {
-  const answered = f.members.filter((m) => m.status !== 'pending').length;
-  return answered === 0
-    ? 'بی‌پاسخ'
-    : answered === f.members.length
-      ? 'پاسخ حضور ثبت شده'
-      : 'پاسخ حضور ناقص';
-}
+const personLabels: Record<Attendance, string> = {
+  attending: 'می‌آید',
+  declined: 'نمی‌آید',
+  maybe: 'شاید',
+  pending: 'بی‌پاسخ',
+};
 function giftName(f: Family, id: string) {
   const option = giftOptions.find((o) => o.id === id);
   const detail = f.giftDetails?.[id as keyof GiftDetails];
@@ -102,7 +111,7 @@ export function HostOverview({
       setCopied(id);
       setTimeout(() => setCopied(''), 1800);
     } catch {
-      setError('کپی خودکار ممکن نشد؛ لینک را باز و از نوار آدرس کپی کنید.');
+      setError('کپی انجام نشد؛ دوباره تلاش کنید.');
     }
   }
   const url = (slug: string) => `${siteUrl}/invite/${slug}`;
@@ -118,7 +127,7 @@ export function HostOverview({
   const cars = searched.filter((f) => f.vehicle);
   const complete = families.filter((f) => f.members.every((m) => m.status !== 'pending')).length;
   return (
-    <main className="host-page host-console">
+    <main className="host-page host-console host-compact">
       <header className="host-heading">
         <div>
           <span className="winter-eyebrow">دورهمی یلدا · پنل میزبان</span>
@@ -299,10 +308,6 @@ export function HostOverview({
                 </label>
               )}
             </div>
-            <p className="host-data-note">
-              فقط اطلاعات ثبت‌شده نمایش داده می‌شود. انتخاب هدیه و ثبت حضور مستقل‌اند؛ هدیه اختیاری
-              است.
-            </p>
             {view === 'families' && (
               <section aria-label="فهرست خانواده‌ها">
                 <div className="host-console-caption">
@@ -312,59 +317,35 @@ export function HostOverview({
                   </span>
                 </div>
                 <div className="host-table-labels" aria-hidden="true">
-                  <span>خانواده و پاسخ حضور</span>
+                  <span>خانواده</span>
                   <span>چه کسانی می‌آیند؟</span>
                   <span>چه می‌آورند؟</span>
-                  <span>پارکینگ</span>
+                  <span>خودرو</span>
+                  <span className="sr-only">عملیات</span>
                 </div>
                 <div className="host-families">
                   {visible.map((f) => (
                     <article className="host-family" key={f.slug}>
                       <div className="host-identity">
                         <h3>{f.name}</h3>
-                        {f.active === false && (
-                          <span className="host-response-state">دعوت‌نامه غیرفعال</span>
-                        )}
-                        {canManage && (
-                          <button className="host-edit-link" onClick={() => setEditing(f)}>
-                            ویرایش خانواده
-                          </button>
-                        )}
-                        <span
-                          className="host-response-state"
-                          data-complete={f.members.every((m) => m.status !== 'pending')}
-                        >
-                          {responseState(f)}
-                        </span>
-                        <details className="host-invite-links">
-                          <summary>لینک دعوت</summary>
-                          <div>
-                            <a href={url(f.slug)} target="_blank" rel="noreferrer">
-                              باز کردن دعوت <ArrowUpLeft size={14} />
-                            </a>
-                            <button
-                              aria-label={`کپی لینک ${f.name}`}
-                              onClick={() => void copy(url(f.slug), f.slug)}
-                            >
-                              {copied === f.slug ? <Check size={14} /> : <Copy size={14} />}
-                              {copied === f.slug ? 'کپی شد' : 'کپی لینک'}
-                            </button>
-                          </div>
-                        </details>
+                        {f.active === false && <span className="host-response-state">غیرفعال</span>}
                       </div>
-                      <div className="host-attendance-groups">
-                        {statuses.map((s) => {
-                          const people = f.members.filter((m) => m.status === s);
-                          return people.length ? (
-                            <p key={s} data-status={s}>
-                              <span>{labels[s]}</span>
-                              <strong>{people.map((m) => m.name).join('، ')}</strong>
-                            </p>
-                          ) : null;
-                        })}
+                      <div className="host-people">
+                        {f.members.every((m) => m.status === 'pending') ? (
+                          <span className="host-person" data-status="pending">
+                            بی‌پاسخ
+                          </span>
+                        ) : (
+                          f.members.map((m, i) => (
+                            <span className="host-person" key={m.id || i} data-status={m.status}>
+                              <strong>{m.name}</strong>
+                              <small>{personLabels[m.status]}</small>
+                            </span>
+                          ))
+                        )}
                       </div>
-                      <div className="host-bringing">
-                        <span className="host-mobile-label">پذیرایی و هدیه</span>
+                      <div className="host-bringing" data-empty={!f.gifts.length}>
+                        {!!f.gifts.length && <span className="host-mobile-label">می‌آورند</span>}
                         {f.gifts.length ? (
                           <ul>
                             {f.gifts.map((id) => (
@@ -375,25 +356,71 @@ export function HostOverview({
                             ))}
                           </ul>
                         ) : (
-                          <p className="host-quiet">هدیه‌ای انتخاب نشده</p>
+                          <span className="host-cell-empty" aria-label="هدیه‌ای ثبت نشده">
+                            —
+                          </span>
                         )}
                       </div>
-                      <div className="host-parking-cell">
-                        <span className="host-mobile-label">پارکینگ</span>
+                      <div className="host-parking-cell" data-empty={!f.vehicle}>
                         {f.vehicle ? (
                           <>
-                            <span className="host-parking-needed">
-                              <CarFront size={15} />
-                              نیاز دارند
-                            </span>
-                            <b dir="ltr">{f.vehicle.plate}</b>
-                            <small>
+                            <span className="host-mobile-label">خودرو</span>
+                            <div className="host-plate-copy">
+                              <b dir="ltr">{f.vehicle.plate}</b>
+                              <button
+                                className="host-icon-button"
+                                aria-label={`کپی اطلاعات خودرو ${f.name}`}
+                                title="کپی مشخصات خودرو"
+                                onClick={() =>
+                                  void copy(formatVehicle(f.vehicle!), `car-${f.slug}`)
+                                }
+                              >
+                                {copied === `car-${f.slug}` ? (
+                                  <Check size={15} />
+                                ) : (
+                                  <Copy size={15} />
+                                )}
+                              </button>
+                            </div>
+                            <small dir="ltr">
                               {f.vehicle.brand} · {f.vehicle.model} · {f.vehicle.color}
                             </small>
                           </>
                         ) : (
-                          <span className="host-quiet">درخواست نشده</span>
+                          <span className="host-cell-empty" aria-label="خودرویی ثبت نشده">
+                            —
+                          </span>
                         )}
+                      </div>
+                      <div className="host-row-actions">
+                        {canManage && (
+                          <button
+                            className="host-icon-button"
+                            aria-label={`ویرایش خانواده ${f.name}`}
+                            title="ویرایش خانواده"
+                            onClick={() => setEditing(f)}
+                          >
+                            <Pencil size={15} />
+                          </button>
+                        )}
+                        <button
+                          className="host-icon-button"
+                          aria-label={`کپی لینک ${f.name}`}
+                          title="کپی لینک دعوت"
+                          onClick={() => void copy(url(f.slug), f.slug)}
+                        >
+                          {copied === f.slug ? <Check size={15} /> : <Copy size={15} />}
+                        </button>
+                        <a
+                          className="host-icon-button"
+                          aria-label={`باز کردن دعوت ${f.name}`}
+                          title="باز کردن دعوت"
+                          href={url(f.slug)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ArrowUpLeft size={16} />
+                        </a>
                       </div>
                     </article>
                   ))}
@@ -434,7 +461,7 @@ export function HostOverview({
                         <header>
                           <h3>{option.title}</h3>
                           <span>
-                            <strong>{fa(all.length)}</strong> از {fa(option.capacity)} انتخاب شده
+                            <strong>{fa(all.length)}</strong> / {fa(option.capacity)}
                           </span>
                         </header>
                         <progress
@@ -448,26 +475,17 @@ export function HostOverview({
                               <li key={f.slug}>
                                 <strong>{f.name}</strong>
                                 <span>{giftName(f, option.id)}</span>
-                                <small>
-                                  {f.members.some((m) => m.status === 'attending')
-                                    ? 'حضور تأیید شده'
-                                    : f.members.every((m) => m.status === 'declined')
-                                      ? 'حضور لغو شده؛ برای هدیه هماهنگ کنید'
-                                      : 'حضور قطعی نشده'}
-                                </small>
+                                {f.members.every((m) => m.status === 'declined') && (
+                                  <small>حضور لغو شده؛ برای هدیه هماهنگ کنید</small>
+                                )}
                               </li>
                             ))}
                           </ul>
                         ) : (
-                          <p className="host-quiet">
-                            {all.length
-                              ? 'نتیجه‌ای برای این جست‌وجو نیست.'
-                              : 'هنوز کسی انتخاب نکرده.'}
-                          </p>
+                          <span className="host-cell-empty" aria-label="انتخابی برای نمایش نیست">
+                            —
+                          </span>
                         )}
-                        <footer>
-                          {fa(Math.max(0, option.capacity - all.length))} ظرفیت باقی مانده
-                        </footer>
                       </article>
                     );
                   })}
@@ -480,24 +498,38 @@ export function HostOverview({
                   <h2>پارکینگ و خودروها</h2>
                   <span>{fa(cars.length)} خودرو</span>
                 </div>
+                {!!cars.length && (
+                  <button
+                    className="host-button host-copy-cars"
+                    onClick={() =>
+                      void copy(cars.map((f) => formatVehicle(f.vehicle!)).join('\n'), 'cars')
+                    }
+                  >
+                    <Copy size={15} />
+                    {copied === 'cars' ? 'کپی شد' : 'کپی همهٔ خودروها'}
+                  </button>
+                )}
                 <div className="host-car-list">
                   {cars.map((f) => (
                     <article key={f.slug}>
-                      <CarFront size={22} aria-hidden="true" />
+                      <CarFront size={20} aria-hidden="true" />
                       <div>
                         <h3>{f.name}</h3>
-                        <p>
+                        <p dir="ltr">
                           {f.vehicle!.brand} · {f.vehicle!.model} · {f.vehicle!.color}
                         </p>
-                        <small>
-                          {f.members.some((m) => m.status === 'attending')
-                            ? 'حضور تأیید شده'
-                            : 'حضور قطعی نشده'}
-                        </small>
                       </div>
                       <b dir="ltr" aria-label={`پلاک ${f.vehicle!.plate}`}>
                         {f.vehicle!.plate}
                       </b>
+                      <button
+                        className="host-icon-button"
+                        aria-label={`کپی اطلاعات خودرو ${f.name}`}
+                        title="کپی مشخصات خودرو"
+                        onClick={() => void copy(formatVehicle(f.vehicle!), `car-${f.slug}`)}
+                      >
+                        {copied === `car-${f.slug}` ? <Check size={16} /> : <Copy size={16} />}
+                      </button>
                     </article>
                   ))}
                 </div>

@@ -12,7 +12,10 @@ import { githubStore, transact, type StateStore } from '../../packages/party/src
 import { POST } from '../../apps/web/src/app/api/party/route';
 import hosting from '../../config/hosting.json';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 const choose = (slug: string, kind: string, selected = true) => ({
   path: '/api/guest/gift-choice',
   method: 'POST',
@@ -98,34 +101,26 @@ describe('JSON guest invitations', () => {
     applyGuestRequest(state, { ...request, body: { ...request.body, revision: 1, vehicle: null } });
     expect(overview(state)[0].vehicle).toBeNull();
   });
-  it('accepts the external request host behind Next and keeps the host API readonly', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            sha: 'old',
-            content: Buffer.from(JSON.stringify(emptyState())).toString('base64'),
-          }),
-        ),
-      ),
-    );
-    const request = (key: string, origin = 'http://127.0.0.1:3000') =>
+  it('accepts the external host and requires a host session even on localhost', async () => {
+    vi.stubEnv('DATABASE_URL', '');
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const request = (path: string, origin = 'http://127.0.0.1:3000') =>
       new Request('http://localhost:3000/api/party', {
         method: 'POST',
         headers: { Host: '127.0.0.1:3000', Origin: origin },
-        body: JSON.stringify({ path: '/api/host/overview', method: 'POST', body: { key } }),
+        body: JSON.stringify({ path, method: 'POST', body: { key: hosting.hostPath } }),
       });
     const parse = async (response: Response) =>
-      (await response.json()) as { status: number; data: { families: unknown[] } };
-    const result = await parse(await POST(request(hosting.hostPath)));
-    expect(result.status).toBe(200);
-    expect(result.data.families).toHaveLength(guests.length);
-    expect((await parse(await POST(request('wrong')))).status).toBe(403);
+      (await response.json()) as { status: number; data: { error: string } };
+    expect((await parse(await POST(request('/api/host/overview')))).status).toBe(401);
     expect(
-      (await parse(await POST(request(hosting.hostPath, 'https://other.example')))).status,
+      (await parse(await POST(request('/api/host/overview', 'https://other.example')))).status,
     ).toBe(403);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    const missing = await parse(await POST(request('/api/auth/invite')));
+    expect(missing.status).toBe(503);
+    expect(missing.data.error).toContain('دیتابیس');
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('defines roster families with unique six-digit links and named members', () => {
     expect(guests.length).toBeGreaterThan(0);

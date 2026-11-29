@@ -1,6 +1,6 @@
 # PostgreSQL on Neon
 
-The project name is **yalda-night-invitation**, matching GitHub and Vercel. Project ID: `solitary-frost-86413616`. The production branch is `production`; development uses `codex/neon-migration`.
+The project name is **yalda-night-invitation**, matching GitHub and Vercel. Project ID: `solitary-frost-86413616`. The production branch is `production`; isolated automated tests use `codex/neon-migration`.
 
 ## Runtime and cost
 
@@ -8,7 +8,7 @@ The project name is **yalda-night-invitation**, matching GitHub and Vercel. Proj
 - Production compute is fixed at **0.25 CU** and automatically suspends after **5 minutes** of inactivity. No keep-alive queries, polling, replicas, Functions, AI Gateway, Auth service or object storage are required.
 - Free limits can suspend access until allowances reset. This is not unlimited hosting. Current plan details: <https://neon.com/pricing>.
 - Next.js route handlers connect through a pooled `DATABASE_URL`, using `pg` with a maximum of three connections, a five-second idle timeout and Vercel's pool lifecycle integration.
-- The database is never accessed directly by browser code. The default local preview remains in memory; opt into a development database with `NEXT_PUBLIC_LOCAL_PARTY_MODE=live`.
+- The database is never accessed directly by browser code. Both localhost and production use the server database API. The host’s local environment uses the same production database to show the same records. There is no memory-preview or GitHub fallback.
 
 ## Server environment
 
@@ -19,7 +19,7 @@ DATABASE_URL=postgresql://USER:PASSWORD@YOUR-ENDPOINT-pooler.REGION.aws.neon.tec
 HOST_ADMIN_PASSWORD=choose-a-private-password-at-least-12-characters
 ```
 
-Never put either value in `NEXT_PUBLIC_*`, commit it, or paste it into an issue. Production and development must use different Neon branches. Use a direct, unpooled connection for schema migrations; the migration script removes the pooler suffix from its supplied connection.
+Never put either value in `NEXT_PUBLIC_*`, commit it, or paste it into an issue. The host’s local app may use the production URL to manage the same records. Automated tests must override this with a separate Neon test branch. Use a direct, unpooled connection for schema migrations; the migration script removes the pooler suffix from its supplied connection.
 
 ## Data model
 
@@ -56,9 +56,9 @@ After configuring the two production variables, deploy the new application and v
 
 ## Host management
 
-Use the existing host route from `config/hosting.json`. Enter the private host password; the server issues an eight-hour HttpOnly, SameSite=Strict cookie, Secure over HTTPS. Both host reads and writes require this session when Neon is active. The invitation code is not an admin credential.
+Use `/admin/`; the former host URL redirects there. Enter the private host password; the server issues an eight-hour HttpOnly, SameSite=Strict cookie, Secure over HTTPS. Both host reads and writes require this session when Neon is active. The invitation code is not an admin credential.
 
-The host can add families, add/remove/rename members, change attendance, correct gift choices or vehicle details, and deactivate invitations. New invitation routes work immediately without a code deployment. Names and codes in `config/guests.json` are now only migration seeds and offline preview fixtures; editing that file does not change the live roster.
+The host can add families, add/remove/rename members, change attendance, correct gift choices or vehicle details, and deactivate invitations. New invitation routes work immediately without a code deployment. Names and codes in `config/guests.json` are now only migration seeds and test fixtures; editing that file does not change the live roster.
 
 ## Agent tooling
 

@@ -63,19 +63,19 @@ pnpm --filter @yalda/web dev
 
 Open `http://127.0.0.1:3000`. To preview a family invitation, use `/invite/<slug>/` with a slug from `config/guests.json`.
 
-**No database or credentials are needed for the default local invitation preview.** On localhost in development, family responses live in browser memory; refreshing clears changes. To test database persistence and host management, configure a separate Neon development branch and set `NEXT_PUBLIC_LOCAL_PARTY_MODE=live`. See the [Neon setup guide](docs/NEON.md).
+**Local and production use the same PostgreSQL API and persistent records.** Configure `DATABASE_URL` and `HOST_ADMIN_PASSWORD` in `apps/web/.env.local`. For the host’s normal local workflow, use the same production database URL so attendance, gifts and parking match the live site. Automated integration tests explicitly override this with an isolated Neon branch. See the [Neon setup guide](docs/NEON.md).
 
 ## Make it your gathering
 
 Fixed content lives in small configuration files:
 
-| File                                                           | Edit it to change                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [`config/event.json`](config/event.json)                       | Event title, date, venue, hosts and feature switches                                 |
-| [`config/guests.json`](config/guests.json)                     | Initial roster for migration and offline previews; live families are managed in Neon |
-| [`config/venue-links.json`](config/venue-links.json)           | Building and parking directions                                                      |
-| [`config/hosting.json`](config/hosting.json)                   | Site URL and the host viewing path                                                   |
-| [`packages/shared/src/party.ts`](packages/shared/src/party.ts) | Gift types, capacities, suggestions and Hafez couplets                               |
+| File                                                           | Edit it to change                                                             |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [`config/event.json`](config/event.json)                       | Event title, date, venue, hosts and feature switches                          |
+| [`config/guests.json`](config/guests.json)                     | Initial migration roster and test fixtures; live families are managed in Neon |
+| [`config/venue-links.json`](config/venue-links.json)           | Building and parking directions                                               |
+| [`config/hosting.json`](config/hosting.json)                   | Site URL and the host viewing path                                            |
+| [`packages/shared/src/party.ts`](packages/shared/src/party.ts) | Gift types, capacities, suggestions and Hafez couplets                        |
 
 With Neon configured, the host workspace manages families, member names, attendance, gifts and parking. New six-digit invitation links work immediately without another deployment. Existing invitation codes stay fixed when names change. RSVP works independently of gifts.
 
@@ -92,7 +92,7 @@ flowchart LR
 
 Set `DATABASE_URL` and `HOST_ADMIN_PASSWORD` in Vercel's server environment. Keep credentials out of `NEXT_PUBLIC_*` variables. The Neon project stays on **Free**, with automatic idle suspension and no paid services enabled. Free quotas still apply; exhaustion can suspend access rather than automatically purchasing a paid plan.
 
-Follow the [Neon setup and migration guide](docs/NEON.md). Without `DATABASE_URL`, the previous [GitHub JSON adapter](docs/GITHUB-JSON.md) remains available for the deployment transition. Switch production only after importing and verifying existing responses. Workers/D1 and Google Sheets remain as legacy workflows.
+Follow the [Neon setup and migration guide](docs/NEON.md). PostgreSQL is required in both local and production environments; missing credentials or a database failure produce an error instead of falling back to JSON or empty preview data. The GitHub JSON, Workers/D1 and Google Sheets code remains only for migration history and legacy tests.
 
 ## Quality and interaction standards
 

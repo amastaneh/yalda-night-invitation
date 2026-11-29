@@ -5,6 +5,19 @@ const isolated =
   (existsSync('apps/api/.dev.vars') &&
     /^SHEETS_WEBHOOK_URL=/m.test(readFileSync('apps/api/.dev.vars', 'utf8')));
 if (isolated) process.env.E2E_ISOLATED = '1';
+const neonTestEnv =
+  process.env.NEON_E2E === '1'
+    ? {
+        DATABASE_URL:
+          process.env.NEON_TEST_DATABASE_URL ||
+          readFileSync('work/private-data/neon-development-url.txt', 'utf8').trim(),
+        HOST_ADMIN_PASSWORD:
+          process.env.NEON_TEST_HOST_PASSWORD ||
+          readFileSync('work/private-data/host-admin-password.txt', 'utf8').trim(),
+      }
+    : {};
+if (neonTestEnv.DATABASE_URL?.includes('ep-small-field-bdzprdtj'))
+  throw new Error('Neon integration tests must not target production.');
 if (isolated && !existsSync('apps/api/.dev.vars.e2e'))
   writeFileSync('apps/api/.dev.vars.e2e', '# Isolated browser tests use local D1.\n');
 const origin = isolated ? 'http://127.0.0.1:3001' : 'http://127.0.0.1:3000';
@@ -36,7 +49,7 @@ export default defineConfig({
           env: {
             NEXT_PUBLIC_API_URL: 'http://127.0.0.1:8788',
             NEXT_DIST_DIR: process.env.E2E_DIST_DIR || '.next-e2e',
-            NEXT_PUBLIC_LOCAL_PARTY_MODE: 'live',
+            ...neonTestEnv,
           },
           timeout: 120000,
         },

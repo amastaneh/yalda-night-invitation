@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { requestApi } from '@/lib/transport';
+import { vehicleExamples } from '@/lib/vehicle-display';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import {
   giftOptions,
@@ -226,7 +227,8 @@ export function HostFamilyEditor({
                     <input
                       required
                       maxLength={field === 'plate' ? 24 : 60}
-                      dir={field === 'plate' ? 'ltr' : undefined}
+                      dir="ltr"
+                      placeholder={vehicleExamples[field]}
                       value={form.vehicle![field]}
                       onChange={(e) =>
                         setForm({ ...form, vehicle: { ...form.vehicle!, [field]: e.target.value } })
