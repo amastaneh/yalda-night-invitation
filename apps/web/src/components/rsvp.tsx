@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -40,6 +40,14 @@ export function Rsvp({
   const memberAnswers = useWatch({ control: form.control, name: 'members' });
   const hasAnswer = memberAnswers?.some((member) => member.status !== 'pending');
   const vehicle = useWatch({ control: form.control, name: 'vehicle' });
+  const allDeclined =
+    !!memberAnswers?.length && memberAnswers.every((member) => member.status === 'declined');
+  useEffect(() => {
+    if (allDeclined) {
+      if (form.getValues('vehicle') != null) form.setValue('vehicle', null, { shouldDirty: true });
+      form.clearErrors('vehicle');
+    }
+  }, [allDeclined, form]);
   const closed = data.event.status !== 'open' || Date.parse(data.event.deadline) < currentTime;
   async function submit(values: FormValues) {
     setServerError('');
@@ -141,58 +149,72 @@ export function Rsvp({
               </fieldset>
             ))}
           </div>
-          <div className="vehicle-form">
-            <label className="vehicle-toggle">
-              <input
-                type="checkbox"
-                checked={vehicle != null}
-                onChange={(e) =>
-                  form.setValue(
-                    'vehicle',
-                    e.target.checked ? { brand: '', model: '', color: '', plate: '' } : null,
-                    { shouldDirty: true },
-                  )
-                }
-              />
-              <CarFront size={21} aria-hidden="true" />
-              با خودرو می‌آییم و پارکینگ نیاز داریم
-            </label>
-            <p>برای هماهنگی پارکینگ، مشخصات ماشین رو لازم داریم.</p>
-            {vehicle != null && (
-              <div className="vehicle-fields">
-                {(
-                  [
-                    { key: 'brand', label: 'برند خودرو', placeholder: 'مثلاً Toyota', max: 60 },
-                    { key: 'model', label: 'مدل خودرو', placeholder: 'مثلاً Corolla', max: 80 },
-                    { key: 'color', label: 'رنگ خودرو', placeholder: 'مثلاً سفید', max: 40 },
-                    { key: 'plate', label: 'شمارهٔ پلاک', placeholder: 'ABCD 123', max: 20 },
-                  ] as const
-                ).map((field) => (
-                  <label key={field.key} htmlFor={`vehicle-${field.key}`}>
-                    <span>{field.label}</span>
-                    <input
-                      id={`vehicle-${field.key}`}
-                      aria-label={field.label}
-                      aria-describedby={
-                        form.formState.errors.vehicle?.[field.key]
-                          ? `vehicle-${field.key}-error`
-                          : undefined
-                      }
-                      {...form.register(`vehicle.${field.key}`)}
-                      placeholder={field.placeholder}
-                      maxLength={field.max}
-                      autoComplete="off"
-                      dir={field.key === 'plate' ? 'ltr' : undefined}
-                      aria-invalid={Boolean(form.formState.errors.vehicle?.[field.key])}
-                    />
-                    <small className="error-text" id={`vehicle-${field.key}-error`}>
-                      {form.formState.errors.vehicle?.[field.key]?.message}
-                    </small>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
+          {!allDeclined && (
+            <div
+              className={`vehicle-form parking-choice ${vehicle != null ? 'parking-requested' : ''}`}
+            >
+              <label className="vehicle-toggle">
+                <span className="parking-choice-icon" aria-hidden="true">
+                  <CarFront size={24} />
+                </span>
+                <span className="parking-choice-copy">
+                  <strong>پارکینگ لازم داریم</strong>
+                  <small>با ماشین میایید؟ برای جای پارک هماهنگ می‌کنیم.</small>
+                </span>
+                <input
+                  type="checkbox"
+                  aria-label="با خودرو می‌آییم و پارکینگ نیاز داریم"
+                  checked={vehicle != null}
+                  onChange={(e) =>
+                    form.setValue(
+                      'vehicle',
+                      e.target.checked ? { brand: '', model: '', color: '', plate: '' } : null,
+                      { shouldDirty: true },
+                    )
+                  }
+                />
+              </label>
+              {vehicle != null && (
+                <>
+                  <p className="parking-details-note">
+                    مشخصات ماشین رو بنویسید تا قبل از رسیدنتون آماده باشیم.
+                  </p>
+                  <div className="vehicle-fields">
+                    {(
+                      [
+                        { key: 'brand', label: 'برند خودرو', placeholder: 'مثلاً Toyota', max: 60 },
+                        { key: 'model', label: 'مدل خودرو', placeholder: 'مثلاً Corolla', max: 80 },
+                        { key: 'color', label: 'رنگ خودرو', placeholder: 'مثلاً سفید', max: 40 },
+                        { key: 'plate', label: 'شمارهٔ پلاک', placeholder: 'ABCD 123', max: 20 },
+                      ] as const
+                    ).map((field) => (
+                      <label key={field.key} htmlFor={`vehicle-${field.key}`}>
+                        <span>{field.label}</span>
+                        <input
+                          id={`vehicle-${field.key}`}
+                          aria-label={field.label}
+                          aria-describedby={
+                            form.formState.errors.vehicle?.[field.key]
+                              ? `vehicle-${field.key}-error`
+                              : undefined
+                          }
+                          {...form.register(`vehicle.${field.key}`)}
+                          placeholder={field.placeholder}
+                          maxLength={field.max}
+                          autoComplete="off"
+                          dir={field.key === 'plate' ? 'ltr' : undefined}
+                          aria-invalid={Boolean(form.formState.errors.vehicle?.[field.key])}
+                        />
+                        <small className="error-text" id={`vehicle-${field.key}-error`}>
+                          {form.formState.errors.vehicle?.[field.key]?.message}
+                        </small>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {Object.keys(form.formState.errors).length > 0 && (
             <p className="error-text" role="alert">
               اطلاعات واردشده را بررسی کنید.

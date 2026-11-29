@@ -3,6 +3,33 @@ import AxeBuilder from '@axe-core/playwright';
 import guests from '../../config/guests.json' with { type: 'json' };
 import hosting from '../../config/hosting.json' with { type: 'json' };
 
+test('declining the whole family hides parking and clears an unfinished vehicle request', async ({
+  page,
+}) => {
+  await page.goto(invitationPath);
+  const rsvp = page.locator('#rsvp');
+  const parking = rsvp.getByRole('checkbox', { name: 'با خودرو می‌آییم و پارکینگ نیاز داریم' });
+  await rsvp
+    .getByRole('radio', { name: `${fixtureFamily.members[0]}، می‌آیم`, exact: true })
+    .check();
+  await parking.check();
+  await rsvp.getByRole('button', { name: 'ثبت پاسخ دعوت' }).click();
+  await expect(rsvp.getByText('شمارهٔ پلاک را بنویسید.', { exact: true })).toBeVisible();
+  for (const name of fixtureFamily.members) {
+    await rsvp.getByRole('radio', { name: `${name}، این بار نمی‌رسم`, exact: true }).check();
+  }
+  await expect(rsvp.locator('.vehicle-form')).toHaveCount(0);
+  await rsvp.getByRole('button', { name: 'ثبت پاسخ دعوت' }).click();
+  await expect(rsvp.getByRole('heading', { name: 'پاسختان ثبت شد.' })).toBeVisible();
+  await page.reload();
+  await expect(rsvp.locator('.vehicle-form')).toHaveCount(0);
+  await rsvp
+    .getByRole('radio', { name: `${fixtureFamily.members[0]}، می‌آیم`, exact: true })
+    .check();
+  await expect(parking).not.toBeChecked();
+  await expect(rsvp.getByRole('textbox', { name: 'شمارهٔ پلاک', exact: true })).toHaveCount(0);
+});
+
 test('guests answer directly by name and can change a mixed attendance response', async ({
   page,
 }) => {

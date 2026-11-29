@@ -92,6 +92,28 @@ test('daily fortune has a reveal ceremony on first draw and repeat views, preser
   await expect(dialog.locator('.fortune-poem')).toHaveCount(0);
   await expect(dialog).toContainText('این فال امروز شماست');
   const poem = await dialog.locator('.fortune-poem').innerText();
+  const typography = await dialog.evaluate((element) => {
+    const title = element.querySelector('h2')!;
+    const verse = element.querySelector('.fortune-poem')!;
+    return {
+      title: parseFloat(getComputedStyle(title).fontSize),
+      verse: parseFloat(getComputedStyle(verse).fontSize),
+    };
+  });
+  expect(typography.title).toBeLessThan(typography.verse);
+  if (page.viewportSize()!.width <= 440) {
+    expect(typography.title).toBeLessThanOrEqual(20);
+    expect(typography.verse).toBeLessThanOrEqual(30);
+    expect(
+      await dialog.locator('.fortune-ink-line').evaluateAll((lines) =>
+        lines.every((line) => {
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          return range.getClientRects().length === 1;
+        }),
+      ),
+    ).toBe(true);
+  }
   await expect(dialog.locator('.fortune-poem')).toHaveCSS('border-top-width', '0px');
   await expect(dialog.locator('.fortune-poem')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(dialog.locator('.fortune-book-frame')).toHaveCSS(

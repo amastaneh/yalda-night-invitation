@@ -1,13 +1,19 @@
 'use client';
 import Image from 'next/image';
+import * as motion from 'motion/react-m';
 import { ArrowDown } from 'lucide-react';
 import { basePath } from '@/lib/api';
 
 // A single 3:2 canvas holds the image and its overlays. Cover scaling crops that
 // canvas as a whole, preserving flame/tea alignment even in portrait viewports.
-export function LivingPhoto({ onReady }: { onReady: () => void }) {
+export function LivingPhoto({ onReady, ready }: { onReady: () => void; ready: boolean }) {
   return (
-    <div className="winter-hero-art">
+    <motion.div
+      className="winter-hero-art"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: ready ? 1 : 0 }}
+      transition={{ duration: 0.55 }}
+    >
       <div className="living-photo-canvas">
         <Image
           src={`${basePath}/images/yalda-dusk.webp`}
@@ -106,6 +112,6 @@ export function LivingPhoto({ onReady }: { onReady: () => void }) {
       <a className="photo-scroll-cue" href="#invitation-intro">
         ادامهٔ دعوت‌نامه <ArrowDown size={16} />
       </a>
-    </div>
+    </motion.div>
   );
 }

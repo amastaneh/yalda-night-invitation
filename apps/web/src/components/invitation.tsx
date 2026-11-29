@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import * as motion from 'motion/react-m';
 import Image from 'next/image';
 import venueLinks from '../../../../config/venue-links.json';
 import {
@@ -9,6 +10,7 @@ import {
   Building2,
   BookOpen,
   CalendarDays,
+  ChevronDown,
   Clock,
   MapPin,
   Phone,
@@ -41,6 +43,17 @@ import {
 import type { InvitationData } from '../../../../packages/shared/src';
 const Rsvp = dynamic(() => import('./rsvp').then((m) => m.Rsvp));
 const Gifts = dynamic(() => import('./gifts').then((m) => m.Gifts));
+
+const gentleArrival = {
+  initial: { opacity: 0, y: 14 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.12 },
+  transition: { duration: 0.45, ease: 'easeOut' },
+} as const;
+const introItem = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.42 } },
+};
 
 export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
   const [data, setData] = useState<InvitationData | null>(null);
@@ -204,7 +217,12 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
       <a href="#main-content" className="skip-link">
         رفتن به محتوای اصلی
       </a>
-      <header className="winter-header winter-width">
+      <motion.header
+        className="winter-header winter-width"
+        initial={{ opacity: 0, y: -6 }}
+        animate={{ opacity: photoReady ? 1 : 0, y: photoReady ? 0 : -6 }}
+        transition={{ duration: 0.4, delay: 0.08 }}
+      >
         <a className="wordmark" href={`${basePath}/`}>
           <span className="winter-seal" aria-hidden="true">
             ✺
@@ -228,24 +246,33 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           )}
           {!data && <Snowflake size={22} aria-hidden="true" />}
         </nav>
-      </header>
+      </motion.header>
       <section className="winter-hero winter-width" id="main-content">
-        <div className="winter-hero-copy" id="invitation-intro">
+        <motion.div
+          className="winter-hero-copy"
+          id="invitation-intro"
+          initial="hidden"
+          whileInView={photoReady ? 'visible' : 'hidden'}
+          viewport={{ once: true, amount: 0.12 }}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.09 } } }}
+        >
           {data && (
-            <p className="winter-greeting">
+            <motion.p className="winter-greeting" variants={introItem}>
               {householdTitle(data.household.name, data.members.length)}، شما دعوتید.
-            </p>
+            </motion.p>
           )}
-          <h1>
+          <motion.h1 variants={introItem}>
             بیرون، برف.
             <br /> اینجا، <em>یلدا.</em>
-          </h1>
-          <p className="winter-subtitle">انار و شیرینی و شعر؛ دور یک میز.</p>
+          </motion.h1>
+          <motion.p className="winter-subtitle" variants={introItem}>
+            انار و شیرینی و شعر؛ دور یک میز.
+          </motion.p>
           {event ? (
             <Button asChild className="winter-main-cta">
-              <a href="#gifts">
+              <motion.a href="#gifts" variants={introItem}>
                 برای سفره چی بیاریم؟ <ArrowDown size={17} />
-              </a>
+              </motion.a>
             </Button>
           ) : (
             <div className="winter-gate" role="status">
@@ -257,24 +284,18 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           <div className="winter-signature">
             <span aria-hidden="true">✧</span> یک دورهمیِ ایرانی <span className="winter-line" />
           </div>
-        </div>
-        <LivingPhoto onReady={() => setPhotoReady(true)} />
+        </motion.div>
+        <LivingPhoto onReady={() => setPhotoReady(true)} ready={photoReady} />
       </section>
       {data && event && (
         <>
           <section id="details" className="winter-details winter-width" aria-label="جزئیات مهمانی">
-            <div className="venue-time-card">
-              <CalendarDays size={21} />
-              <span className="venue-time-copy">
-                <small>قرار ما</small>
-                <strong>{dateLabel(event.startsAt)}</strong>
-                <span>
-                  {timeLabel(event.startsAt)} تا {timeLabel(event.endsAt)} · تورنتو
-                </span>
-              </span>
-              <CalendarOptions data={data} />
-            </div>
-            <div className="venue-location-card">
+            <EventTimeCard data={data} />
+            <motion.div
+              className="venue-location-card"
+              {...gentleArrival}
+              transition={{ ...gentleArrival.transition, delay: 0.08 }}
+            >
               <div className="venue-location-copy">
                 <span className="venue-address">
                   <small>
@@ -373,17 +394,22 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   </div>
                 </section>
               )}
-            </div>
+            </motion.div>
           </section>
           {event.features.gifts && <Gifts data={data} reload={reload} />}
           <section className="winter-bottom winter-width">
-            <div id="rsvp" className="winter-rsvp">
+            <motion.div id="rsvp" className="winter-rsvp" {...gentleArrival}>
               <h2>منتظر شما هستیم</h2>
               <p className="muted">بگید کی میاد تا جاش رو دور میز نگه داریم ❤️</p>
               <Rsvp data={data} onSaved={reload} />
-            </div>
+            </motion.div>
             {event.features.hafez && (
-              <div id="hafez" className="winter-hafez fortune-lounge">
+              <motion.div
+                id="hafez"
+                className="winter-hafez fortune-lounge"
+                {...gentleArrival}
+                transition={{ ...gentleArrival.transition, delay: 0.1 }}
+              >
                 <div className="fortune-lounge-art">
                   <span className="fortune-lounge-orbit" aria-hidden="true" />
                   <span className="fortune-lounge-star star-a" aria-hidden="true">
@@ -416,7 +442,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                     برای فال بعدی، فردا سر بزنید.
                   </small>
                 )}
-              </div>
+              </motion.div>
             )}
           </section>
           <footer className="winter-footer winter-width">
@@ -510,20 +536,107 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
     </main>
   );
 }
+function EventTimeCard({ data }: { data: InvitationData }) {
+  const { event } = data;
+  const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    timeZone: 'America/Toronto',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    weekday: 'long',
+  }).formatToParts(new Date(event.startsAt));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value;
+  const gregorian = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
+    timeZone: 'America/Toronto',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(event.startsAt));
+  const endParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Toronto',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(event.endsAt));
+  const end = endParts === '00:00' ? '۲۴:۰۰' : timeLabel(event.endsAt);
+  return (
+    <motion.div className="venue-time-card time-keepsake" {...gentleArrival}>
+      <div className="venue-time-heading">
+        <span className="venue-time-kicker">قرار ما</span>
+        <span className="venue-time-star" aria-hidden="true">
+          ✦
+        </span>
+      </div>
+      <div className="venue-date-body">
+        <time
+          className="venue-date-leaf"
+          dateTime={event.startsAt}
+          aria-label={dateLabel(event.startsAt)}
+        >
+          <span className="venue-leaf-month">{part('month')}</span>
+          <strong className="venue-leaf-day">{part('day')}</strong>
+          <span className="venue-leaf-year">{part('year')}</span>
+        </time>
+        <div className="venue-date-caption">
+          <strong>{part('weekday')}</strong>
+          <span>{gregorian}</span>
+        </div>
+      </div>
+      <div className="venue-time-window">
+        <Clock size={18} aria-hidden="true" />
+        <span className="venue-time-hours">
+          <time dateTime={event.startsAt}>{timeLabel(event.startsAt)}</time>
+          <span>تا</span>
+          <time dateTime={event.endsAt}>{end}</time>
+        </span>
+        <span className="venue-time-zone">به وقت تورنتو</span>
+      </div>
+      <CalendarOptions data={data} />
+    </motion.div>
+  );
+}
 function CalendarOptions({ data }: { data: InvitationData }) {
   const links = calendarLinks(data.event);
+  const calendar = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (calendar.current && !calendar.current.contains(event.target as Node))
+        calendar.current.open = false;
+    };
+    window.addEventListener('pointerdown', dismiss);
+    return () => window.removeEventListener('pointerdown', dismiss);
+  }, []);
   return (
-    <details className="calendar-options">
+    <details
+      className="calendar-options"
+      ref={calendar}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector('summary')?.focus();
+        }
+      }}
+    >
       <summary className="button button-outline venue-action">
         <CalendarDays size={16} />
         ثبت در تقویم
+        <ChevronDown className="calendar-chevron" size={16} />
       </summary>
       <div className="calendar-menu">
+        <span className="calendar-menu-heading">کجا ثبتش کنیم؟</span>
         <a href={links.google} target="_blank" rel="noreferrer">
-          Google Calendar
+          <span className="calendar-provider" aria-hidden="true">
+            G
+          </span>
+          تقویم گوگل
+          <ArrowUpLeft size={15} aria-hidden="true" />
         </a>
         <a href={links.outlook} target="_blank" rel="noreferrer">
-          Outlook
+          <span className="calendar-provider" aria-hidden="true">
+            O
+          </span>
+          اوت‌لوک
+          <ArrowUpLeft size={15} aria-hidden="true" />
         </a>
         <button
           onClick={() =>
@@ -534,7 +647,9 @@ function CalendarOptions({ data }: { data: InvitationData }) {
             )
           }
         >
-          Apple Calendar / دریافت ICS
+          <CalendarDays size={18} aria-hidden="true" />
+          تقویم اپل یا دریافت فایل
+          <ArrowDown size={15} aria-hidden="true" />
         </button>
       </div>
     </details>

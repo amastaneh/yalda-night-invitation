@@ -5080,3 +5080,413 @@
     animation: none !important;
   }
 }
+/* An easy-to-read date keepsake, with a clear calendar action. */
+.winter-details > .time-keepsake {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 22px;
+  padding: 26px;
+  border-radius: 22px;
+  border-color: #d2ba7a50;
+  background: radial-gradient(ellipse at 85% 0%, #d9bd7520, transparent 65%), #ffffff06;
+  box-shadow: inset 0 1px 0 #fff1;
+  min-width: 0;
+}
+.venue-time-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.venue-time-heading .venue-time-kicker {
+  font-size: 15px;
+  color: #e8dfc6;
+  font-weight: 500;
+}
+.venue-time-star {
+  color: #d6b776;
+  font-size: 17px;
+}
+.venue-date-body {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.venue-date-leaf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 116px;
+  padding: 10px 8px;
+  border: 1px solid #f3dca6;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #fff2d4, #e6d1a2);
+  color: #304b39;
+  box-shadow:
+    0 6px 16px #102b252b,
+    0 3px 0 -1px #c3ae7c;
+  transition: transform 0.3s;
+}
+.venue-date-leaf::before,
+.venue-date-leaf::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  width: 5px;
+  height: 12px;
+  border-radius: 4px;
+  background: #ae8a4d;
+  box-shadow: inset 1px 0 0 #f7dfac;
+}
+.venue-date-leaf::before {
+  left: 20px;
+}
+.venue-date-leaf::after {
+  right: 20px;
+}
+.winter-details .venue-leaf-month {
+  font-size: 14px;
+  color: #4c573b;
+}
+.winter-details .venue-date-leaf .venue-leaf-day {
+  font: 400 49px/1.1 var(--font-lalezar);
+  color: #2b4936;
+}
+.winter-details .venue-leaf-year {
+  font-size: 12px;
+  color: #6e694c;
+  letter-spacing: 0.05em;
+}
+.venue-date-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.winter-details .venue-date-caption > strong {
+  font-family: var(--font-lalezar);
+  font-size: 29px;
+  font-weight: 400;
+  color: #fff0ce;
+  line-height: 1.4;
+}
+.winter-details .venue-date-caption > span {
+  font-size: 13px;
+  color: #d3d9c9;
+  line-height: 1.9;
+}
+.venue-time-window {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 0;
+  border-block: 1px solid #d1bd8933;
+}
+.venue-time-window > svg {
+  color: #ddc080;
+  flex-shrink: 0;
+}
+.venue-time-hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  color: #f8efd8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.venue-time-hours > time {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.winter-details .venue-time-hours > span {
+  font-size: 13px;
+  color: #c4cdbb;
+}
+.winter-details .venue-time-zone {
+  font-size: 12px;
+  color: #c4cdbb;
+  white-space: nowrap;
+}
+.time-keepsake .calendar-options {
+  margin: 0;
+  width: 100%;
+}
+.winter-details .time-keepsake .calendar-options > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 49px;
+  margin: 0;
+  padding: 12px 14px;
+  background: linear-gradient(115deg, #e1c486, #f4e4b9);
+  color: #294732;
+  border: 1px solid #f1d99d;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.time-keepsake .calendar-chevron {
+  margin-inline-start: auto;
+  transition: transform 0.25s;
+}
+.time-keepsake .calendar-options[open] .calendar-chevron {
+  transform: rotate(180deg);
+}
+.time-keepsake .calendar-options .calendar-menu {
+  width: max(100%, 260px);
+  max-width: calc(100vw - 56px);
+  min-width: 0;
+  padding: 10px;
+  border-radius: 16px;
+  border-color: #bca470;
+  background: #f5edda;
+  color: #304833;
+  box-shadow: 0 12px 32px #071c2a40;
+}
+.calendar-menu .calendar-menu-heading {
+  font-size: 12px;
+  color: #697055;
+  padding: 8px 10px;
+}
+.time-keepsake .calendar-menu > a,
+.time-keepsake .calendar-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #304833;
+  cursor: pointer;
+}
+.time-keepsake .calendar-menu > a > svg:last-child,
+.time-keepsake .calendar-menu > button > svg:last-child {
+  margin-inline-start: auto;
+  color: #70805c;
+}
+.time-keepsake .calendar-menu > a:hover,
+.time-keepsake .calendar-menu > button:hover {
+  background: #e4e7d5;
+}
+.calendar-provider {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  font:
+    600 16px var(--font-geist),
+    sans-serif;
+  color: #4c6c83;
+}
+.time-keepsake .calendar-options > summary:hover:not(:disabled),
+.time-keepsake .calendar-options[open] > summary {
+  background: linear-gradient(115deg, #edd298, #fff0cb);
+  color: #23412e;
+}
+.time-keepsake .calendar-options > summary:focus-visible,
+.time-keepsake .calendar-menu > :focus-visible {
+  outline: 2px solid #d5ad59;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .time-keepsake:hover .venue-date-leaf {
+    transform: translateY(-2px) rotate(2deg);
+  }
+}
+@media (min-width: 641px) and (max-width: 1279px) {
+  .winter-details > .time-keepsake {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) minmax(210px, 0.8fr);
+    column-gap: 28px;
+    row-gap: 18px;
+    padding: 24px 28px;
+  }
+  .time-keepsake .venue-time-heading {
+    grid-column: 1/-1;
+  }
+  .time-keepsake .venue-date-body {
+    grid-row: 2/4;
+  }
+  .time-keepsake .venue-time-window {
+    align-self: end;
+    margin: 0;
+    padding: 0 0 14px;
+  }
+  .time-keepsake .calendar-options {
+    align-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .winter-details > .time-keepsake {
+    gap: 20px;
+    padding: 24px;
+  }
+  .venue-date-body {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .venue-time-window {
+    justify-content: center;
+    gap: 12px;
+  }
+  .winter-details .venue-time-zone {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .winter-details > .time-keepsake {
+    padding: 21px;
+  }
+  .venue-date-body {
+    gap: 16px;
+  }
+  .winter-details .venue-date-caption > strong {
+    font-size: 27px;
+  }
+  .venue-time-window {
+    column-gap: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .venue-date-leaf,
+  .time-keepsake .calendar-chevron {
+    transition: none;
+  }
+  .time-keepsake:hover .venue-date-leaf {
+    transform: none;
+  }
+}
+/* Parking belongs to the guests who may attend. */
+.winter-rsvp .vehicle-form.parking-choice {
+  padding: 0;
+  margin: 24px 0;
+  border: 1px solid #c6bfa6;
+  border-radius: 17px;
+  background: #fff9eb55;
+  overflow: hidden;
+}
+.parking-choice .vehicle-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 15px;
+  cursor: pointer;
+}
+.parking-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: #5d6e4c;
+  background: #e8dfc4;
+  border-radius: 13px;
+}
+.parking-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.parking-choice-copy strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: #304b38;
+}
+.parking-choice-copy small {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #637056;
+}
+.parking-choice .vehicle-toggle input {
+  width: 21px;
+  height: 21px;
+  min-height: 21px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #345740;
+}
+.parking-choice:has(input:focus-visible) {
+  outline: 2px solid #a77939;
+  outline-offset: 3px;
+}
+.parking-choice.parking-requested {
+  background: #f2f1e3;
+  border-color: #8c9c7b;
+}
+.parking-requested .parking-choice-icon {
+  background: #345740;
+  color: #fff2d6;
+}
+.parking-choice .parking-details-note {
+  margin: 0 16px;
+  padding-top: 14px;
+  border-top: 1px solid #cdd0b9;
+  color: #59694d;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.parking-choice .vehicle-fields {
+  padding: 14px 16px 16px;
+  gap: 14px;
+}
+.parking-choice .vehicle-fields label > span {
+  font-size: 13px;
+}
+.parking-choice .vehicle-fields input {
+  min-height: 46px;
+  font-size: 16px;
+  background: #fffdf5;
+  border-color: #bdc5ac;
+}
+@media (max-width: 400px) {
+  .parking-choice .vehicle-toggle {
+    gap: 9px;
+    padding: 14px 12px;
+  }
+  .parking-choice-icon {
+    width: 37px;
+    height: 40px;
+  }
+  .parking-choice-copy strong {
+    font-size: 15px;
+  }
+  .parking-choice-copy small {
+    font-size: 12px;
+  }
+}
+/* Keep the result heading secondary to the verse, especially on phones. */
+.fortune-ceremony.is-revealed h2 {
+  font-family: var(--font-vazir), sans-serif;
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 1.65;
+}
+.fortune-ceremony .fortune-poem {
+  font-size: 36px;
+  line-height: 1.8;
+}
+@media (max-width: 640px) {
+  .fortune-ceremony.is-revealed h2 {
+    font-size: 20px;
+  }
+  .fortune-ceremony .fortune-poem {
+    font-size: clamp(25px, 7.5vw, 30px);
+    line-height: 1.85;
+  }
+}

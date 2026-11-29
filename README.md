@@ -1,71 +1,124 @@
+<div align="center">
+
 # یلدا · Yalda Together
 
-A Persian-first family invitation for a Toronto Yalda gathering. The Vercel Next.js app stores guest responses as JSON on GitHub through a server-only API. No guest accounts, payments, analytics, or gift-card codes.
+**A Persian invitation for the longest night of the year.**
 
-The current guest page opens with an unchanged full-width winter dusk photograph, continuously animated candle flames and tea steam, a clear loading state, compact family RSVP and four optional gift choices. Each family can reserve at most two choices; the pin has one shared slot. Daily Hafez fortunes persist per family and Toronto calendar day. Greeting cards have been removed.
+Family RSVP · Playful gift cards · A daily Hafez ritual
 
-Families, member names and six-digit invitation slugs live only in `config/guests.json`; event details and host names live in `config/event.json`. Each guest URL is `/invite/<slug>` and uses the same shared gift capacity and server-side response storage. There is no special test family, alias or browser-only invitation. The host path in `config/hosting.json` opens a readonly dashboard with attendance, gift totals, search and invitation-link copying. See [JSON setup](docs/GITHUB-JSON.md). The earlier Sheets and D1 code remains available for historical local workflows.
+[![Quality](https://github.com/amastaneh/yalda-night-invitation/actions/workflows/ci.yml/badge.svg)](https://github.com/amastaneh/yalda-night-invitation/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16-172b24?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
+![Persian RTL](https://img.shields.io/badge/Persian-RTL-e3c68a?labelColor=28493c)
 
-## Local development
+[Live website](https://yalda-night-invitation.vercel.app/) · [Setup guide](docs/GITHUB-JSON.md) · [Asset sources](docs/ASSETS.md)
 
-Requires Node.js 24 LTS and pnpm 10.28.0. Use pnpm exclusively.
+</div>
+
+![A candlelit Yalda table, with animated flames, tea steam and snow outside](docs/screenshots/yalda-table.png)
+
+> بیرون، برف. اینجا، یلدا.
+>
+> An invitation should feel like a welcome. This one brings together a winter table, individual guest responses, optional contributions and a little poetry to return to tomorrow.
+
+## The experience
+
+| A little detail                   | What it does                                                                                                                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A living Yalda table**          | Snow, candle flames and tea steam animate over a single photograph.                                                                                                                    |
+| **An invitation for each family** | A short link opens the right household; every person answers directly by name.                                                                                                         |
+| **Gift cards that turn over**     | Explore a dessert, pastry, gift card or pin. Choices are optional, limited to two per family, and share real capacity limits.                                                          |
+| **A daily moment with Hafez**     | Browse the book, make an intention and reveal a couplet with light, page motion and a short sound effect. The same family receives the same fortune throughout a Toronto calendar day. |
+| **The practical details**         | Persian and Gregorian dates, local time, directions and calendar downloads. Optional vehicle details help arrange parking.                                                             |
+| **A simple host view**            | Read attendance, contributions and parking details, search families and copy invitation links.                                                                                         |
+
+![Four interactive contribution cards on the desktop invitation](docs/screenshots/gift-cards.png)
+
+<div align="center">
+<img src="docs/screenshots/mobile-fortune.png" width="300" alt="A Hafez couplet revealed on a phone, with readable Persian typography" />
+</div>
+
+_Screenshots show the interface without guest names, invitation links, contact details or vehicle records._
+
+## Run it locally
+
+Use **Node.js 24** and **pnpm 10.28.0**.
 
 ```sh
-pnpm install
-pnpm db:migrate
-pnpm db:seed
-pnpm dev
+pnpm install --frozen-lockfile
+pnpm --filter @yalda/web dev
 ```
 
-Open http://127.0.0.1:3000. The seed command creates fictional data and writes **generated local-only** credentials and a private invitation token to the gitignored `.local-access.json`. Open `/invite/?token=` with that token; open `/admin/` with its username/password. The public homepage intentionally shows no event address or guest details.
+Open `http://127.0.0.1:3000`. To preview a family invitation, use `/invite/<slug>/` with a slug from `config/guests.json`.
 
-Use `127.0.0.1`, not `localhost`, so the browser origin matches local CORS configuration. `pnpm dev` starts Next on port 3000 and Wrangler on 8787 and applies pending local migrations. D1 state lives under `apps/api/.wrangler/`. Seeding adds a new fictional event; it never wipes existing data. Do not seed production.
+**No database or credentials are needed for the current local invitation preview.** On localhost in development, family responses live in browser memory; refreshing clears attendance, gift, vehicle and fortune changes. Production uses the server API and persistent storage.
 
-To override the API URL, copy `.env.example` to `apps/web/.env.local` and retain only the `NEXT_PUBLIC_*` entries. Never put secrets in a `NEXT_PUBLIC_*` variable. Production secrets go in GitHub Actions secrets or the environment, never the repository.
+## Make it your gathering
 
-## Commands
+Fixed content lives in small configuration files:
 
-| Command              | Purpose                                                      |
-| -------------------- | ------------------------------------------------------------ |
-| `pnpm dev`           | Frontend + local Workers API + persistent local D1           |
-| `pnpm build`         | Next.js production build and legacy Worker dry-run bundle  |
-| `pnpm preview`       | Serve the production Next.js app on port 3000              |
-| `pnpm lint`          | ESLint, including React, accessibility and Next rules        |
-| `pnpm typecheck`     | Strict TypeScript across API, shared packages, tests and web |
-| `pnpm test`          | Business logic, security and SQLite integration tests        |
-| `pnpm test:e2e`      | Chromium desktop/mobile/tablet and iPhone WebKit journeys    |
-| `pnpm db:migrate`    | Apply local D1 migrations                                    |
-| `pnpm db:seed`       | Add fictional event and generate fresh local access          |
-| `pnpm admin:create`  | Create a local host account                                  |
-| `pnpm deploy:config` | Generate gitignored production Worker configuration          |
-| `pnpm format`        | Format source with Prettier                                  |
+| File                                                           | Edit it to change                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| [`config/event.json`](config/event.json)                       | Event title, date, venue, hosts and feature switches   |
+| [`config/guests.json`](config/guests.json)                     | Families, member names and unique six-digit slugs      |
+| [`config/venue-links.json`](config/venue-links.json)           | Building and parking directions                        |
+| [`config/hosting.json`](config/hosting.json)                   | Site URL and the host viewing path                     |
+| [`packages/shared/src/party.ts`](packages/shared/src/party.ts) | Gift types, capacities, suggestions and Hafez couplets |
 
-Before the first browser test, run `pnpm exec playwright install chromium webkit` (on Linux CI, add `--with-deps`). Browser tests require seeded local data. They create and delete their own fictional households within the seeded event; use a development database. Screenshots go to the gitignored `work/screenshots/`. After building with the Pages base path, `pnpm test:static` checks the exported routes, CSP and browser journeys in Chromium and WebKit.
+There is no guest-management interface to learn. Update the roster JSON to change invitations. RSVP works independently of gifts.
 
-## Host workflow
+## Production storage
 
-The steps below describe the legacy D1 host tools. The current guest gift selector uses the fixed options in `packages/shared/src/party.ts`; Sheets mode uses the matching constants in `scripts/google-sheets/Code.gs`. Capacity changes in D1 must also update the trigger in `0002_party_choices.sql` through a new migration.
+The Next.js app deploys on **Vercel**. Its server-only `/api/party` route reads and writes encrypted response JSON on a separate GitHub data branch. SHA-based retries recheck shared gift capacity when guests save at the same time.
 
-1. Sign in at `/admin/`. Select or create an event. Enter dates in **America/Toronto**, venue, parking, entrance and host details. New events start closed until you open them.
-2. Add households and adult/child members, or download the CSV import template and review an import. Configure allowed companions.
-3. Generate a private household link. Copy/share it before closing the dialog: plaintext tokens are never recoverable from the database. Regeneration revokes the old link and its sessions.
-4. Guests select individual attendance or confirm everyone. Dietary notes, allergies, contact and messages are optional and visible only to hosts. RSVP never requires gifts.
-5. Configure optional console/mystery campaigns, milestones, image URLs, CAD targets, Best Buy purchase links, pomegranate rules and food capacities.
-6. In gifts, record received amounts separately from promises. Received amounts alone unlock progress. Correct/cancel promises and food commitments as necessary. Never enter redemption codes.
-7. Moderate wishes before anonymous publication. Export guest information as a UTF-8 BOM CSV compatible with Excel. Close the event to stop changes or archive it to disable guest access.
+```mermaid
+flowchart LR
+    Guest[Family invitation] --> API[Next.js server API]
+    Host[Read-only host view] --> API
+    API --> Data[Encrypted JSON on the data branch]
+```
 
-## Layout
+Set `GITHUB_TOKEN` and `PARTY_DATA_ENCRYPTION_KEY` in Vercel's server environment. Keep the encryption key stable across deployments, and keep credentials out of `NEXT_PUBLIC_*` variables. Application deployments use `main`; the response branch is managed separately.
+
+Follow the [GitHub JSON setup guide](docs/GITHUB-JSON.md) for repository permissions, encryption, environment variables and deployment. The earlier Workers/D1 and Google Sheets integrations remain in the repository as legacy workflows; they are not required for the current invitation preview.
+
+## Quality and interaction standards
+
+- **Persian first:** RTL layout, Persian numerals, a dedicated poetry font and Toronto-aware dates.
+- **Responsive:** One contribution card per row on phones, two on tablets and four on large screens.
+- **Accessible controls:** Native form controls, keyboard navigation, visible focus, dialog focus handling and reduced-motion support.
+- **Clear state:** No preselected contributions; confirmation, editing, cancellation and full-capacity states are explicit.
+- **Real persistence:** A failed production save reports an error instead of pretending the response was stored.
+- **Automated checks:** Strict TypeScript, ESLint, Prettier, business-rule tests and Chromium/WebKit browser journeys.
+
+| Command                          | Purpose                                                            |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `pnpm typecheck`                 | Check application, shared and test types                           |
+| `pnpm lint`                      | Run ESLint with zero warnings                                      |
+| `pnpm test`                      | Run unit and integration tests                                     |
+| `pnpm --filter @yalda/web build` | Build the Vercel application                                       |
+| `pnpm test:e2e`                  | Run browser journeys; legacy D1 journeys need their local fixtures |
+| `pnpm format`                    | Apply the repository's Prettier formatting                         |
+
+Install browser engines once with `pnpm exec playwright install chromium webkit`. Current roster browser tests intercept the API and run the real party-state rules against fresh in-memory data; they do not write to live guest storage. See [verification notes](docs/VERIFICATION.md) for the wider test setup.
+
+## Find your way around
 
 ```text
-apps/web       Next.js static frontend; guest and admin feature components
-apps/api       Workers API, authentication, authorization and D1 operations
-packages/shared Zod contracts, locale and calendar utilities
-packages/database Drizzle schema + SQLite migration and capacity triggers
-scripts        Local seed/bootstrap, static security and production configuration
-tests          Unit/SQLite integration and real-browser journeys
-docs           Architecture, deployment, security, assets and verification notes
+apps/web/          Next.js pages, interactions and server API
+packages/party/    Guest state, capacity rules and GitHub persistence
+packages/shared/   Validation, Persian formatting and calendar utilities
+config/            Event, roster and host configuration
+apps/api/          Legacy Workers/D1 API
+packages/database/ Legacy schema and migrations
+tests/             Unit, integration and browser tests
+docs/              Setup, architecture, assets and screenshots
 ```
 
-The versions in `pnpm-lock.yaml` are authoritative. TypeScript 6.0.3 and ESLint 9.39.5 are the newest stable versions satisfying the installed lint plugins' peer ranges; newer majors were rejected for compatibility. Drizzle uses its stable channel rather than the documented RC.
+## Contributing
 
-See [deployment](docs/DEPLOYMENT.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [asset provenance](docs/ASSETS.md), and [verification](docs/VERIFICATION.md).
+For a change, open a focused pull request describing the behavior and the checks you ran. Include mobile and desktop screenshots for visual changes. Keep event content in configuration, preserve RTL and keyboard behavior, and exercise save/edit/cancel flows when changing guest interactions.
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and the web production build before submitting. Check relevant browser journeys for interface changes.
+
+[Architecture](docs/ARCHITECTURE.md) · [Security notes](docs/SECURITY.md) · [Deployment](docs/DEPLOYMENT.md) · [Asset provenance](docs/ASSETS.md)

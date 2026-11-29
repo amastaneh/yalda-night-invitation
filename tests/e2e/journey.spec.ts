@@ -128,7 +128,7 @@ test('calendar download and persistent daily Hafez fortune work without greeting
   await page.getByText('ثبت در تقویم', { exact: true }).click();
   const [ics] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Apple Calendar / دریافت ICS' }).click(),
+    page.getByRole('button', { name: 'تقویم اپل یا دریافت فایل' }).click(),
   ]);
   expect(ics.suggestedFilename()).toBe('yalda.ics');
   await page.getByRole('button', { name: 'نیت کردم', exact: true }).click();
