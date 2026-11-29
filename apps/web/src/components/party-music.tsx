@@ -8,11 +8,25 @@ import { mutePartyEffects } from '@/lib/party-sound';
 const tracks = [
   { title: 'خونهٔ ما', artist: 'مرجان فرساد', file: 'khooneye-ma.mp3' },
   { title: 'خواب پاییزی', artist: 'فریبرز لاچینی', file: 'autumn-slumber.mp3' },
+  { title: 'خانوم یلدا', artist: 'بابک افرا', file: 'babak-afra-yalda.mp3' },
+  { title: 'شب طولانی', artist: 'علی مولایی', file: 'ali-molaei-shabe-toolani.mp3' },
 ];
+
+function shuffledTracks(previous?: number) {
+  const order = tracks.map((_, index) => index);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (previous !== undefined && order[0] === previous) [order[0], order[1]] = [order[1], order[0]];
+  return order;
+}
 
 export function PartyMusic() {
   const audio = useRef<HTMLAudioElement>(null);
   const wantsMusic = useRef(true);
+  const currentTrack = useRef(0);
+  const upcoming = useRef<number[]>([]);
   const [track, setTrack] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -20,7 +34,10 @@ export function PartyMusic() {
   useEffect(() => {
     const player = audio.current;
     if (!player) return;
-    player.src = `${basePath}/audio/${tracks[0].file}`;
+    upcoming.current = shuffledTracks();
+    const first = upcoming.current.shift()!;
+    currentTrack.current = first;
+    player.src = `${basePath}/audio/${tracks[first].file}`;
     player.volume = 0.2;
     const start = () => {
       if (wantsMusic.current && player.paused) void player.play().catch(() => {});
@@ -58,7 +75,9 @@ export function PartyMusic() {
   function switchTrack() {
     const player = audio.current;
     if (!player) return;
-    const next = (track + 1) % tracks.length;
+    if (!upcoming.current.length) upcoming.current = shuffledTracks(currentTrack.current);
+    const next = upcoming.current.shift()!;
+    currentTrack.current = next;
     setTrack(next);
     setFailed(false);
     player.src = `${basePath}/audio/${tracks[next].file}`;
@@ -70,6 +89,7 @@ export function PartyMusic() {
       <audio
         ref={audio}
         preload="none"
+        onLoadStart={() => setTrack(currentTrack.current)}
         onEnded={switchTrack}
         onPlay={() => {
           setPlaying(true);

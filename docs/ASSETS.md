@@ -2,6 +2,8 @@
 
 ## Current winter invitation
 
+The four-track soundtrack starts with a shuffled selection, plays each track once per shuffled cycle, and retains the small next/mute controls at 20% volume. The host supplied the two new recordings: [«خانوم یلدا» by Babak Afra](https://dls.musics-fa.com/tagdl/99/Babak%20Afra%20-%20Yalda%20%28128%29.mp3) and [«شب طولانی» by Ali Molaei](https://irsv.upmusics.com/Tracks/Songs/Ali%20Molaei%20-%20Shabe%20Toolani%20128%20%28UpMusic%29.mp3). They are stored as `babak-afra-yalda.mp3` and `ali-molaei-shabe-toolani.mp3` for consistent same-origin playback. Artist recordings are third-party media, distinct from the original synthesized fortune effects below.
+
 `docs/screenshots/` contains browser captures of the current interface for the GitHub README. The captures use an isolated in-memory guest session and omit guest names, invitation URLs, contact details and vehicle records.
 
 `apps/web/public/audio/fortune-wheel.wav` and `fortune-reveal.wav` are original, locally synthesized effects: a short decelerating tick sequence and a resolving chord. They are not third-party recordings. They play only during an intentional fortune interaction and follow the page's sound setting.

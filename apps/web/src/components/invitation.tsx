@@ -37,7 +37,6 @@ import {
   fortunes,
   torontoDay,
   householdTitle,
-  partyHosts,
   type DailyFortune,
 } from '../../../../packages/shared/src/party';
 import type { InvitationData } from '../../../../packages/shared/src';
@@ -45,20 +44,21 @@ const Rsvp = dynamic(() => import('./rsvp').then((m) => m.Rsvp));
 const Gifts = dynamic(() => import('./gifts').then((m) => m.Gifts));
 
 const gentleArrival = {
-  initial: { opacity: 0, y: 14 },
+  initial: { opacity: 0, y: 22 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, amount: 0.12 },
-  transition: { duration: 0.45, ease: 'easeOut' },
+  transition: { duration: 0.8, ease: 'easeOut' },
 } as const;
 const introItem = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.42 } },
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.9 } },
 };
 
 export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
   const [data, setData] = useState<InvitationData | null>(null);
   const [loading, setLoading] = useState(true);
   const [photoReady, setPhotoReady] = useState(false);
+  const [introViewed, setIntroViewed] = useState(false);
   const [error, setError] = useState('');
   const [fortune, setFortune] = useState<DailyFortune | null>(null);
   const [fortuneOpen, setFortuneOpen] = useState(false);
@@ -219,9 +219,9 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
       </a>
       <motion.header
         className="winter-header winter-width"
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: photoReady ? 1 : 0, y: photoReady ? 0 : -6 }}
-        transition={{ duration: 0.4, delay: 0.08 }}
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: photoReady ? 1 : 0, y: photoReady ? 0 : -12 }}
+        transition={{ duration: 0.8, delay: 0.12 }}
       >
         <a className="wordmark" href={`${basePath}/`}>
           <span className="winter-seal" aria-hidden="true">
@@ -254,16 +254,23 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           initial="hidden"
           whileInView={photoReady ? 'visible' : 'hidden'}
           viewport={{ once: true, amount: 0.12 }}
-          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.09 } } }}
+          onViewportEnter={() => setIntroViewed(true)}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.18 } } }}
         >
           {data && (
             <motion.p className="winter-greeting" variants={introItem}>
               {householdTitle(data.household.name, data.members.length)}، شما دعوتید.
             </motion.p>
           )}
-          <motion.h1 variants={introItem}>
-            بیرون، برف.
-            <br /> اینجا، <em>یلدا.</em>
+          <motion.h1
+            className={photoReady && introViewed ? 'hero-title-lit' : ''}
+            variants={introItem}
+          >
+            <span className="hero-title-line">بیرون، برف.</span>
+            <br />{' '}
+            <span className="hero-title-line">
+              اینجا، <em>یلدا.</em>
+            </span>
           </motion.h1>
           <motion.p className="winter-subtitle" variants={introItem}>
             انار و شیرینی و شعر؛ دور یک میز.
@@ -446,10 +453,51 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
             )}
           </section>
           <footer className="winter-footer winter-width">
-            <span>به میزبانی {partyHosts}</span>
-            <span lang="en">A LITTLE SNOW. A LITTLE POETRY.</span>
-            <a href={`${basePath}/`} onClick={() => sessionStorage.removeItem('yalda-guest')}>
-              خروج از دعوت‌نامه
+            {[
+              { username: 'amastaneh', name: 'امیر' },
+              { username: 'faye.satari', name: 'فی' },
+            ].map(({ username, name }) => (
+              <a
+                key={username}
+                className="footer-social"
+                href={`https://www.instagram.com/${username}/`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`اینستاگرام ${name} — ${username}`}
+                title={`Instagram · @${username}`}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+            ))}
+            <a
+              className="footer-social footer-repo"
+              href="https://github.com/amastaneh/yalda-night-invitation"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="کد پروژه در گیت‌هاب"
+              title="GitHub"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M12 .75a11.25 11.25 0 0 0-3.558 21.922c.563.104.769-.244.769-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.791-1.508-3.791-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.699.078-.685.078-.685 1.13.08 1.725 1.16 1.725 1.16 1.005 1.723 2.636 1.225 3.278.937.102-.728.393-1.225.715-1.507-2.499-.284-5.126-1.25-5.126-5.565 0-1.23.44-2.234 1.16-3.022-.116-.285-.503-1.43.11-2.98 0 0 .945-.303 3.094 1.154A10.79 10.79 0 0 1 12 6.176c.956.005 1.918.129 2.817.378 2.148-1.457 3.092-1.153 3.092-1.153.614 1.549.227 2.694.111 2.979.722.788 1.158 1.792 1.158 3.022 0 4.326-2.63 5.278-5.137 5.557.404.35.765 1.042.765 2.1 0 1.516-.014 2.738-.014 3.11 0 .3.203.65.774.54A11.251 11.251 0 0 0 12 .75Z" />
+              </svg>
             </a>
           </footer>
         </>

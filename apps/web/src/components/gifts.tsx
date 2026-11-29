@@ -163,7 +163,7 @@ export function Gifts({
               whileInView={{
                 opacity: 1,
                 y: 0,
-                transition: { delay: index * 0.08, duration: 0.45 },
+                transition: { delay: index * 0.14, duration: 0.8 },
               }}
               viewport={{ once: true, amount: 0.15 }}
               whileHover={{ y: opened[option.id] ? 0 : -4 }}

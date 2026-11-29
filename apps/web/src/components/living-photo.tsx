@@ -12,7 +12,7 @@ export function LivingPhoto({ onReady, ready }: { onReady: () => void; ready: bo
       className="winter-hero-art"
       initial={{ opacity: 0 }}
       animate={{ opacity: ready ? 1 : 0 }}
-      transition={{ duration: 0.55 }}
+      transition={{ duration: 0.85 }}
     >
       <div className="living-photo-canvas">
         <Image
