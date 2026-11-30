@@ -23,8 +23,27 @@ const lateef = Lateef({
   preload: false,
 });
 export const metadata: Metadata = {
+  metadataBase: new URL('https://yalda-night-invitation.vercel.app'),
   title: 'یلدا | بلندترین شب، کنار هم',
   description: 'دعوتی برای باهم بودن در بلندترین شب سال',
+  openGraph: {
+    title: 'یلدا | بلندترین شب، کنار هم',
+    description: 'دعوتی برای باهم بودن در بلندترین شب سال',
+    type: 'website',
+    locale: 'fa_IR',
+    images: [
+      {
+        url: '/images/yalda-hero.webp',
+        alt: 'یلدا | بلندترین شب، کنار هم',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'یلدا | بلندترین شب، کنار هم',
+    description: 'دعوتی برای باهم بودن در بلندترین شب سال',
+    images: ['/images/yalda-hero.webp'],
+  },
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };
