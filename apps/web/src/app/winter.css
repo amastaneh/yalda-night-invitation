@@ -3769,7 +3769,7 @@
 
 /* Four little playing cards for the Yalda table. */
 .winter-gift-grid {
-  align-items: start;
+  align-items: stretch;
 }
 .winter-page .winter-gift-card.gift-playing-card {
   height: 100%;
@@ -3897,6 +3897,8 @@
   outline-offset: 3px;
 }
 .gift-back {
+  display: flex;
+  flex-direction: column;
   transform: rotateY(180deg);
   text-align: start;
   padding-bottom: 58px !important;
@@ -3944,7 +3946,7 @@
 }
 .gift-back > .button {
   width: 100%;
-  margin-top: 20px;
+  margin-top: auto;
   display: flex;
   justify-content: space-between;
   padding: 12px 14px;
