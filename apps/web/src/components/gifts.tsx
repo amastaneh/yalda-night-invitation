@@ -401,6 +401,14 @@ export function Gifts({
                               <span dir="ltr">{birthdayGift.email}</span>
                               {emailCopied ? <Check size={14} /> : <Copy size={14} />}
                             </button>
+                            <a
+                              className="gift-source gift-guide-shop"
+                              href={birthdayGift.shopUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              خرید از آمازون کانادا <ArrowUpLeft size={14} />
+                            </a>
                           </section>
                         )}
                       </div>
@@ -459,16 +467,6 @@ export function Gifts({
                         rel="noreferrer"
                       >
                         خرید پین شیر و خورشید <ArrowUpLeft size={12} />
-                      </a>
-                    )}
-                    {option.id === 'gift-card' && mine && (
-                      <a
-                        className="gift-source"
-                        href={birthdayGift.shopUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        خرید از آمازون کانادا <ArrowUpLeft size={12} />
                       </a>
                     )}
                     <button

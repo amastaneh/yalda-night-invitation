@@ -3966,6 +3966,16 @@
 .gift-back .gift-source {
   margin-top: 18px;
 }
+.gift-send-guide .gift-guide-shop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
 .gift-edit-actions {
   display: flex;
   justify-content: space-between;
