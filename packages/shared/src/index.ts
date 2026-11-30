@@ -61,8 +61,7 @@ export const householdSchema = z.object({
   members: z.array(memberSchema).min(1).max(20),
 });
 export const vehicleSchema = z.object({
-  brand: z.string().trim().min(1, 'برند خودرو را بنویسید.').max(60),
-  model: z.string().trim().min(1, 'مدل خودرو را بنویسید.').max(80),
+  brand: z.string().trim().min(1, 'برند و مدل خودرو را بنویسید.').max(161),
   color: z.string().trim().min(1, 'رنگ خودرو را بنویسید.').max(40),
   plate: z.string().trim().min(1, 'شمارهٔ پلاک را بنویسید.').max(20),
 });

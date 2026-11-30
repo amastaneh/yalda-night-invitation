@@ -85,7 +85,7 @@ describe('JSON guest invitations', () => {
           { id: '1', status: 'attending' },
           { id: '2', status: 'pending' },
         ],
-        vehicle: { brand: 'Toyota', model: 'Corolla', color: 'سفید', plate: 'TEST 123' },
+        vehicle: { brand: 'Toyota Corolla', color: 'سفید', plate: 'TEST 123' },
       },
     };
     applyGuestRequest(state, request);
@@ -145,7 +145,7 @@ describe('JSON guest invitations', () => {
       body: {
         revision: 1,
         members: family.members.map((_, i) => ({ id: String(i + 1), status: 'attending' })),
-        vehicle: { brand: 'Toyota', model: 'Corolla', color: 'سفید', plate: 'TEST 025' },
+        vehicle: { brand: 'Toyota Corolla', color: 'سفید', plate: 'TEST 025' },
       },
     });
     expect(overview(state).find((f) => f.slug === family.slug)).toMatchObject({

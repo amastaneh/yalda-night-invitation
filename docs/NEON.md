@@ -29,7 +29,7 @@ Never put either value in `NEXT_PUBLIC_*`, commit it, or paste it into an issue.
 | `party_members`        | Stable numeric member IDs, family relationship, order, names and individual attendance                                   |
 | `party_gift_options`   | Gift IDs and capacities: dessert 5, pastry 4, gift cards 20, pin 1                                                       |
 | `party_family_gifts`   | Unique family/gift choices, dessert or pastry detail, update time                                                        |
-| `party_vehicles`       | One vehicle per family: brand, model, color and plate                                                                    |
+| `party_vehicles`       | One vehicle per family: combined brand/model, color and plate                                                            |
 | `party_daily_fortunes` | One fortune per family per Toronto calendar date                                                                         |
 | `party_migrations`     | Import marker and original GitHub data commit                                                                            |
 
@@ -53,6 +53,12 @@ The script applies `packages/party/migrations/001-neon.sql`, imports families, m
 Before switching Vercel, fetch the GitHub data branch again and compare its commit with `party_migrations.source_sha`. If it changed after import, reconcile those changes first. Keep the old data branch and encryption key for rollback. Do not enable two writable stores at once or restore the old store after new database writes without reconciling them.
 
 After configuring the two production variables, deploy the new application and verify an invitation plus host login against the production deployment. A failed database request must show an error; it must never silently switch to an empty local roster or a different store.
+
+## Schema updates
+
+Vehicle registration has three fields: combined brand/model in `brand`, `color` and `plate`. There is no separate model column. Existing brand and model values are merged before the old column is removed; plates and family links are preserved.
+
+For an existing installation, test migrations on the isolated Neon branch first. Run `pnpm exec tsx scripts/neon-schema.ts <private-url-file> 002` before deploying the three-field app, then run the same command with `003` after deployment. The runner uses a direct connection, the shared transaction lock, migration markers and an ignored private backup. The old GitHub import is only for a fresh database and must never be rerun over live guest data.
 
 ## Host management
 

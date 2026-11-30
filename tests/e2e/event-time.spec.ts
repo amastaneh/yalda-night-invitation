@@ -7,6 +7,10 @@ test('the date card stays readable and calendar choices work at every screen siz
 }) => {
   await page.goto(invitationPath);
   const card = page.locator('.time-keepsake');
+  await expect(card.locator('.venue-leaf-month')).toHaveText('دی');
+  await expect(card.locator('.venue-leaf-day')).toHaveText('۱');
+  await expect(card.locator('.venue-leaf-year')).toHaveText('۲۵۸۵');
+  await expect(card.locator('.venue-date-caption strong')).toHaveText('سه‌شنبه');
   await expect(card.locator('.venue-date-leaf')).toHaveAttribute('datetime', event.startsAt);
   await expect(card.locator('.venue-time-hours time').last()).toHaveAttribute(
     'datetime',
@@ -43,8 +47,8 @@ test('the date card stays readable and calendar choices work at every screen siz
   await card.getByRole('button', { name: 'تقویم اپل یا دریافت فایل' }).click();
   const downloaded = await downloading;
   const text = await readFile((await downloaded.path())!, 'utf8');
-  expect(text).toContain('DTSTART:20261222T000000Z');
-  expect(text).toContain('DTEND:20261222T050000Z');
+  expect(text).toContain('DTSTART:20261223T000000Z');
+  expect(text).toContain('DTEND:20261223T050000Z');
   await page.locator('.venue-address').click();
   await expect(card.locator('.calendar-menu')).toBeHidden();
 });

@@ -3,7 +3,7 @@ import { encodeState, decodeState, encryptionReady } from '../../packages/party/
 import { emptyState } from '../../packages/party/src/state';
 import { githubStore } from '../../packages/party/src/github';
 const key = Buffer.alloc(32, 7).toString('base64');
-const vehicle = { brand: 'Toyota', model: 'Corolla', color: 'سفید', plate: 'TEST 123' };
+const vehicle = { brand: 'Toyota Corolla', color: 'سفید', plate: 'TEST 123' };
 const fixture = () => ({
   version: 1 as const,
   responses: {

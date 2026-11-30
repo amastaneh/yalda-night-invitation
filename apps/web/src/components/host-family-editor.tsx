@@ -95,11 +95,7 @@ export function HostFamilyEditor({
                   value={form.slug}
                   onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 />
-                <small>
-                  {family.id
-                    ? 'کد ثابت می‌ماند تا لینک قبلی کار کند.'
-                    : '۶ رقم؛ مثلاً ۴۸۲۷۱۵ با اعداد انگلیسی'}
-                </small>
+                {!family.id && <small>۶ رقم؛ مثلاً ۴۸۲۷۱۵ با اعداد انگلیسی</small>}
               </label>
             </div>
             <h3>اعضای خانواده</h3>
@@ -211,22 +207,20 @@ export function HostFamilyEditor({
                 onChange={(e) =>
                   setForm({
                     ...form,
-                    vehicle: e.target.checked
-                      ? { brand: '', model: '', color: '', plate: '' }
-                      : null,
+                    vehicle: e.target.checked ? { brand: '', color: '', plate: '' } : null,
                   })
                 }
               />
               پارکینگ نیاز دارند
             </label>
             {form.vehicle && (
-              <div className="host-edit-pair">
-                {(['brand', 'model', 'color', 'plate'] as const).map((field) => (
+              <div className="host-edit-pair host-edit-vehicle">
+                {(['brand', 'color', 'plate'] as const).map((field) => (
                   <label key={field}>
-                    {{ brand: 'برند', model: 'مدل', color: 'رنگ', plate: 'پلاک' }[field]}
+                    {{ brand: 'برند و مدل', color: 'رنگ', plate: 'پلاک' }[field]}
                     <input
                       required
-                      maxLength={field === 'plate' ? 24 : 60}
+                      maxLength={field === 'brand' ? 161 : field === 'plate' ? 20 : 40}
                       dir="ltr"
                       placeholder={vehicleExamples[field]}
                       value={form.vehicle![field]}

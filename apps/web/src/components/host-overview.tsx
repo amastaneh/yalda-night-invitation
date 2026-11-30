@@ -117,7 +117,7 @@ export function HostOverview({
   const url = (slug: string) => `${siteUrl}/invite/${slug}`;
   const total = families.flatMap((f) => f.members);
   const searched = families.filter((f) =>
-    `${f.name} ${f.slug} ${f.members.map((m) => m.name).join(' ')} ${f.vehicle?.plate || ''} ${f.vehicle?.brand || ''} ${f.vehicle?.model || ''} ${f.gifts.map((id) => giftName(f, id)).join(' ')}`
+    `${f.name} ${f.slug} ${f.members.map((m) => m.name).join(' ')} ${f.vehicle?.plate || ''} ${f.vehicle?.brand || ''} ${f.gifts.map((id) => giftName(f, id)).join(' ')}`
       .toLocaleLowerCase()
       .includes(query.trim().toLocaleLowerCase()),
   );
@@ -318,6 +318,12 @@ export function HostOverview({
                 </div>
                 <div className="host-table-labels" aria-hidden="true">
                   <span>خانواده</span>
+                  <span
+                    className="host-count-heading"
+                    title="تعداد افراد با وضعیت می‌آیم از کل اعضای خانواده"
+                  >
+                    حضور
+                  </span>
                   <span>چه کسانی می‌آیند؟</span>
                   <span>چه می‌آورند؟</span>
                   <span>خودرو</span>
@@ -330,6 +336,16 @@ export function HostOverview({
                         <h3>{f.name}</h3>
                         {f.active === false && <span className="host-response-state">غیرفعال</span>}
                       </div>
+                      <span
+                        className="host-confirmed-count"
+                        dir="ltr"
+                        tabIndex={0}
+                        title={`${f.members.filter((m) => m.status === 'attending').length} نفر از ${f.members.length} عضو خانواده حضورشان را تأیید کرده‌اند`}
+                        aria-label={`${f.members.filter((m) => m.status === 'attending').length} نفر از ${f.members.length} عضو خانواده حضورشان را تأیید کرده‌اند`}
+                      >
+                        {f.members.filter((m) => m.status === 'attending').length}/
+                        {f.members.length}
+                      </span>
                       <div className="host-people">
                         {f.members.every((m) => m.status === 'pending') ? (
                           <span className="host-person" data-status="pending">
@@ -383,7 +399,7 @@ export function HostOverview({
                               </button>
                             </div>
                             <small dir="ltr">
-                              {f.vehicle.brand} · {f.vehicle.model} · {f.vehicle.color}
+                              {f.vehicle.brand} · {f.vehicle.color}
                             </small>
                           </>
                         ) : (
@@ -516,7 +532,7 @@ export function HostOverview({
                       <div>
                         <h3>{f.name}</h3>
                         <p dir="ltr">
-                          {f.vehicle!.brand} · {f.vehicle!.model} · {f.vehicle!.color}
+                          {f.vehicle!.brand} · {f.vehicle!.color}
                         </p>
                       </div>
                       <b dir="ltr" aria-label={`پلاک ${f.vehicle!.plate}`}>

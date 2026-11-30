@@ -21,6 +21,12 @@ try {
   await client.query('BEGIN');
   await client.query('SELECT pg_advisory_xact_lock(910021)');
   await client.query(readFileSync('packages/party/migrations/001-neon.sql', 'utf8'));
+  for (const file of ['002-vehicle-identity-prepare.sql', '003-vehicle-identity.sql']) {
+    await client.query(readFileSync(`packages/party/migrations/${file}`, 'utf8'));
+    await client.query('INSERT INTO party_migrations(id) VALUES($1) ON CONFLICT DO NOTHING', [
+      file,
+    ]);
+  }
   const source = JSON.parse(
     readFileSync('work/private-data/github-responses-snapshot.json', 'utf8').replace(/^\uFEFF/, ''),
   );

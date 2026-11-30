@@ -38,8 +38,8 @@ test('Neon host can add and edit a family and use its new invitation immediately
     await dialog.getByLabel('نام عضو 1', { exact: true }).fill('مهمان ویرایش‌شده');
     await dialog.getByLabel('کارت هدیه', { exact: true }).check();
     await dialog.getByLabel('پارکینگ نیاز دارند', { exact: true }).check();
-    await dialog.getByLabel('برند', { exact: true }).fill('Toyota');
-    await dialog.getByLabel('مدل', { exact: true }).fill('Corolla');
+    await dialog.getByLabel('برند و مدل', { exact: true }).fill('Toyota Corolla');
+    await expect(dialog.locator('.host-edit-vehicle input')).toHaveCount(3);
     await dialog.getByLabel('رنگ', { exact: true }).fill('سفید');
     await dialog.getByLabel('پلاک', { exact: true }).fill('NEON TEST');
     await dialog.getByRole('button', { name: 'ذخیرهٔ اطلاعات', exact: true }).click();

@@ -41,8 +41,13 @@ export async function importLegacy(
     if (response?.vehicle) {
       const v = response.vehicle;
       await db.query(
-        'INSERT INTO party_vehicles(family_id,brand,model,color,plate) VALUES($1,$2,$3,$4,$5)',
-        [id, v.brand, v.model, v.color, v.plate],
+        'INSERT INTO party_vehicles(family_id,brand,color,plate) VALUES($1,$2,$3,$4)',
+        [
+          id,
+          [v.brand, (v as typeof v & { model?: string }).model].filter(Boolean).join(' '),
+          v.color,
+          v.plate,
+        ],
       );
     }
     if (response?.fortune)

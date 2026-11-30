@@ -24,6 +24,8 @@ beforeAll(async () => {
     },
   };
   await pg.exec(readFileSync('packages/party/migrations/001-neon.sql', 'utf8'));
+  await pg.exec(readFileSync('packages/party/migrations/002-vehicle-identity-prepare.sql', 'utf8'));
+  await pg.exec(readFileSync('packages/party/migrations/003-vehicle-identity.sql', 'utf8'));
 });
 afterAll(async () => {
   await pg.close();
@@ -43,6 +45,24 @@ const choose = (slug: string, kind: string) =>
     body: { kind, selected: true },
   });
 describe('Neon relational party storage', () => {
+  it('preserves the model submitted by an older open form but returns only three vehicle fields', async () => {
+    const before = await databaseInvitation(db, roster[0].slug);
+    await databaseGuestRequest(db, {
+      path: '/api/guest/rsvp',
+      method: 'POST',
+      session: roster[0].slug,
+      body: {
+        revision: before.household.revision,
+        members: before.members.map((m) => ({ id: m.id, status: 'attending' })),
+        vehicle: { brand: 'Toyota', model: 'Corolla', color: 'White', plate: 'CXYZ 123' },
+      },
+    });
+    expect((await databaseInvitation(db, roster[0].slug)).vehicle).toEqual({
+      brand: 'Toyota Corolla',
+      color: 'White',
+      plate: 'CXYZ 123',
+    });
+  });
   it('imports every family and preserves links without rerunning over existing data', async () => {
     expect(await databaseOverview(db)).toHaveLength(roster.length);
     expect((await databaseInvitation(db, roster[0].slug)).members).toHaveLength(
@@ -68,7 +88,7 @@ describe('Neon relational party storage', () => {
       body: {
         revision: before.household.revision,
         members: before.members.map((m) => ({ id: m.id, status: 'attending' })),
-        vehicle: { brand: 'Toyota', model: 'Corolla', color: 'سفید', plate: 'TEST123' },
+        vehicle: { brand: 'Toyota Corolla', color: 'سفید', plate: 'TEST123' },
       },
     });
     const next = await databaseInvitation(db, roster[0].slug);

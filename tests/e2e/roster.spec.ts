@@ -215,8 +215,8 @@ test('a roster family uses the guest API and persistent response flow', async ({
   await page.getByRole('checkbox', { name: 'با خودرو می‌آییم و پارکینگ نیاز داریم' }).check();
   await page.getByRole('button', { name: 'ثبت پاسخ دعوت', exact: true }).click();
   await expect(page.getByText('شمارهٔ پلاک را بنویسید.', { exact: true })).toBeVisible();
-  await page.getByRole('textbox', { name: 'برند خودرو', exact: true }).fill('Toyota');
-  await page.getByRole('textbox', { name: 'مدل خودرو', exact: true }).fill('Corolla');
+  await page.getByRole('textbox', { name: 'برند و مدل خودرو', exact: true }).fill('Toyota Corolla');
+  await expect(page.locator('.vehicle-fields input')).toHaveCount(3);
   await page.getByRole('textbox', { name: 'رنگ خودرو', exact: true }).fill('سفید');
   await page.getByRole('textbox', { name: 'شمارهٔ پلاک', exact: true }).fill('TEST 123');
   await page.getByRole('button', { name: 'ثبت پاسخ دعوت', exact: true }).click();
@@ -274,10 +274,7 @@ test('readonly host page shows all families and searches without edit controls',
             ...f,
             gifts: i === 0 ? ['pin'] : i === 2 ? ['pomegranate'] : [],
             giftDetails: i === 2 ? { pomegranate: 'ژله انار' } : {},
-            vehicle:
-              i === 0
-                ? { brand: 'Toyota', model: 'Corolla', color: 'سفید', plate: 'TEST 123' }
-                : null,
+            vehicle: i === 0 ? { brand: 'Toyota Corolla', color: 'سفید', plate: 'TEST 123' } : null,
             members: f.members.map((name, member) => ({
               name,
               status:
@@ -291,6 +288,12 @@ test('readonly host page shows all families and searches without edit controls',
   await page.goto(`/${hosting.hostPath}`);
   await expect(page.getByRole('heading', { name: 'مهمان‌های شب یلدا' })).toBeVisible();
   await expect(page.locator('.host-family')).toHaveCount(guests.length);
+  await expect(page.locator('.host-family').first().locator('.host-confirmed-count')).toHaveText(
+    `1/${guests[0].members.length}`,
+  );
+  await expect(page.locator('.host-family').nth(1).locator('.host-confirmed-count')).toHaveText(
+    `0/${guests[1].members.length}`,
+  );
   await expect(page.locator('.host-family').first()).toContainText('پین شیر و خورشید');
   await expect(page.locator('.host-family').first()).toContainText('TEST 123');
   await expect(page.locator('.host-family').first()).toContainText('نمی‌آید');
@@ -302,7 +305,7 @@ test('readonly host page shows all families and searches without edit controls',
     .getByRole('button', { name: `کپی اطلاعات خودرو ${guests[0].name}`, exact: true })
     .click();
   expect(await page.evaluate(() => (window as Window & { copiedText?: string }).copiedText)).toBe(
-    'Toyota - Corolla - سفید - TEST 123',
+    'Toyota Corolla - سفید - TEST 123',
   );
   await expect(page.locator('.host-family').nth(2)).toContainText('بی‌پاسخ');
   await expect(page.locator('.host-family').nth(2)).toContainText('ژله انار');
@@ -318,7 +321,7 @@ test('readonly host page shows all families and searches without edit controls',
     .getByRole('button', { name: `کپی اطلاعات خودرو ${guests[0].name}`, exact: true })
     .click();
   expect(await page.evaluate(() => (window as Window & { copiedText?: string }).copiedText)).toBe(
-    'Toyota - Corolla - سفید - TEST 123',
+    'Toyota Corolla - سفید - TEST 123',
   );
   await page.getByRole('button', { name: 'چه کسی چی می‌آورد', exact: true }).click();
   const dessertRegister = page

@@ -6333,7 +6333,10 @@
 }
 .host-compact .host-table-labels,
 .host-compact .host-family {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.2fr) 112px;
+  grid-template-columns: minmax(0, 1.1fr) 44px minmax(0, 1.15fr) minmax(0, 1fr) minmax(
+      0,
+      1.2fr
+    ) 112px;
   gap: 14px;
   padding-inline: 12px;
 }
@@ -6344,6 +6347,23 @@
   border-bottom: 1px solid #e4e8e0;
   border-radius: 0;
   margin: 0;
+}
+.host-count-heading,
+.host-confirmed-count {
+  text-align: center;
+}
+.host-confirmed-count {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #304d42;
+  cursor: help;
+}
+.host-confirmed-count:focus-visible {
+  outline: 2px solid #a88442;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 .host-compact .host-table-labels {
   display: grid;
@@ -6468,7 +6488,7 @@
     display: none;
   }
   .host-compact .host-family {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 40px auto;
     gap: 10px;
     padding: 14px;
     border: 1px solid #dce2d6;
@@ -6480,6 +6500,10 @@
     grid-row: 1;
   }
   .host-compact .host-row-actions {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .host-confirmed-count {
     grid-column: 2;
     grid-row: 1;
   }
@@ -6550,4 +6574,10 @@
     width: 44px;
     height: 44px;
   }
+}
+
+/* Three vehicle fields: one full-width identity, then color and plate. */
+.vehicle-fields > label:first-child,
+.host-edit-vehicle > label:first-child {
+  grid-column: 1 / -1;
 }

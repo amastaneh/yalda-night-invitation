@@ -69,7 +69,7 @@ export async function databaseOverview(db: SqlConnection) {
     (SELECT jsonb_agg(jsonb_build_object('id',m.id::text,'name',m.name,'status',m.status) ORDER BY m.position,m.id) FROM party_members m WHERE m.family_id=f.id) AS members,
     COALESCE((SELECT jsonb_agg(g.gift_id ORDER BY g.gift_id) FROM party_family_gifts g WHERE g.family_id=f.id),'[]') AS gifts,
     COALESCE((SELECT jsonb_object_agg(g.gift_id,g.detail) FROM party_family_gifts g WHERE g.family_id=f.id AND g.detail IS NOT NULL),'{}') AS "giftDetails",
-    (SELECT jsonb_build_object('brand',v.brand,'model',v.model,'color',v.color,'plate',v.plate) FROM party_vehicles v WHERE v.family_id=f.id) AS vehicle
+    (SELECT jsonb_build_object('brand',v.brand,'color',v.color,'plate',v.plate) FROM party_vehicles v WHERE v.family_id=f.id) AS vehicle
     FROM party_families f ORDER BY f.id`);
   return rows;
 }
@@ -87,7 +87,7 @@ export async function databaseInvitation(db: SqlConnection, slug: string): Promi
     [f.id],
   );
   const { rows: vehicles } = await db.query(
-    'SELECT brand, model, color, plate FROM party_vehicles WHERE family_id=$1',
+    'SELECT brand, color, plate FROM party_vehicles WHERE family_id=$1',
     [f.id],
   );
   const { rows: fortune } = await db.query(
@@ -150,14 +150,31 @@ async function chooseGift(db: SqlConnection, familyId: number, body: Record<stri
     ]);
 }
 async function saveVehicle(db: SqlConnection, familyId: number, value: unknown) {
+  // Preserve the model if someone submits a form opened before the three-field deployment.
+  if (
+    value &&
+    typeof value === 'object' &&
+    'model' in value &&
+    'brand' in value &&
+    typeof value.model === 'string' &&
+    typeof value.brand === 'string'
+  ) {
+    const model = value.model.trim();
+    const brand = value.brand.trim();
+    value = {
+      ...value,
+      brand:
+        model && !brand.toLowerCase().endsWith(model.toLowerCase()) ? `${brand} ${model}` : brand,
+    };
+  }
   const parsed = vehicleSchema.nullable().safeParse(value);
-  if (!parsed.success) throw new PartyError(400, 'رنگ، برند، مدل و پلاک خودرو را کامل وارد کنید.');
+  if (!parsed.success) throw new PartyError(400, 'برند و مدل، رنگ و پلاک خودرو را کامل وارد کنید.');
   if (!parsed.data) await db.query('DELETE FROM party_vehicles WHERE family_id=$1', [familyId]);
   else {
     const v = parsed.data;
     await db.query(
-      'INSERT INTO party_vehicles(family_id,brand,model,color,plate) VALUES($1,$2,$3,$4,$5) ON CONFLICT(family_id) DO UPDATE SET brand=excluded.brand,model=excluded.model,color=excluded.color,plate=excluded.plate,updated_at=now()',
-      [familyId, v.brand, v.model, v.color, v.plate],
+      'INSERT INTO party_vehicles(family_id,brand,color,plate) VALUES($1,$2,$3,$4) ON CONFLICT(family_id) DO UPDATE SET brand=excluded.brand,color=excluded.color,plate=excluded.plate,updated_at=now()',
+      [familyId, v.brand, v.color, v.plate],
     );
   }
 }

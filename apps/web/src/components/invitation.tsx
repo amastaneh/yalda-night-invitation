@@ -27,7 +27,6 @@ import { playFortuneSound } from '@/lib/party-sound';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { api, basePath, getSession, saveSession, download } from '@/lib/api';
 import {
-  dateLabel,
   timeLabel,
   calendarICS,
   calendarLinks,
@@ -591,6 +590,15 @@ function EventTimeCard({ data }: { data: InvitationData }) {
     weekday: 'long',
   }).formatToParts(new Date(event.startsAt));
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value;
+  const solarYear = new Intl.DateTimeFormat('en-US-u-ca-persian', {
+    timeZone: 'America/Toronto',
+    year: 'numeric',
+  })
+    .formatToParts(new Date(event.startsAt))
+    .find((p) => p.type === 'year')!.value;
+  const year = new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(
+    Number(solarYear) + 1180,
+  );
   const gregorian = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
     timeZone: 'America/Toronto',
     day: 'numeric',
@@ -616,11 +624,11 @@ function EventTimeCard({ data }: { data: InvitationData }) {
         <time
           className="venue-date-leaf"
           dateTime={event.startsAt}
-          aria-label={dateLabel(event.startsAt)}
+          aria-label={`${part('weekday')} ${part('day')} ${part('month')} ${year}`}
         >
           <span className="venue-leaf-month">{part('month')}</span>
           <strong className="venue-leaf-day">{part('day')}</strong>
-          <span className="venue-leaf-year">{part('year')}</span>
+          <span className="venue-leaf-year">{year}</span>
         </time>
         <div className="venue-date-caption">
           <strong>{part('weekday')}</strong>

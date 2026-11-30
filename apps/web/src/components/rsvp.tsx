@@ -169,7 +169,7 @@ export function Rsvp({
                   onChange={(e) =>
                     form.setValue(
                       'vehicle',
-                      e.target.checked ? { brand: '', model: '', color: '', plate: '' } : null,
+                      e.target.checked ? { brand: '', color: '', plate: '' } : null,
                       { shouldDirty: true },
                     )
                   }
@@ -185,15 +185,9 @@ export function Rsvp({
                       [
                         {
                           key: 'brand',
-                          label: 'برند خودرو',
+                          label: 'برند و مدل خودرو',
                           placeholder: vehicleExamples.brand,
-                          max: 60,
-                        },
-                        {
-                          key: 'model',
-                          label: 'مدل خودرو',
-                          placeholder: vehicleExamples.model,
-                          max: 80,
+                          max: 161,
                         },
                         {
                           key: 'color',
