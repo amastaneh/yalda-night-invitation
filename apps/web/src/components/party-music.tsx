@@ -11,6 +11,7 @@ const tracks = [
   { title: 'خانوم یلدا', artist: 'بابک افرا', file: 'babak-afra-yalda.mp3' },
   { title: 'شب طولانی', artist: 'علی مولایی', file: 'ali-molaei-shabe-toolani.mp3' },
   { title: 'فال خوش', artist: 'امیر عظیمی', file: 'amir-azimi-faale-khosh.mp3' },
+  { title: 'شب یلدا', artist: 'کلمست', file: 'kalmast-shabe-yalda.mp3' },
 ];
 
 function shuffledTracks(previous?: number) {
