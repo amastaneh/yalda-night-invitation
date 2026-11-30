@@ -17,6 +17,11 @@ export function FortuneBook({
     },
     [],
   );
+  useEffect(() => {
+    if (!interactive || opening) return;
+    const intro = setTimeout(() => peek(), 450);
+    return () => clearTimeout(intro);
+  }, [interactive]);
   function peek() {
     if (timer.current) return;
     setPeeking(true);
