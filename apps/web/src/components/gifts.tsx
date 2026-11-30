@@ -28,24 +28,6 @@ export function Gifts({
   const [pending, setPending] = useState<GiftKind | null>(null);
   const [opened, setOpened] = useState<Partial<Record<GiftKind, boolean>>>({});
   const cardGrid = useRef<HTMLDivElement>(null);
-  const previousOpened = useRef(opened);
-  useEffect(() => {
-    const changed = giftOptions.find(
-      (option) => !!previousOpened.current[option.id] !== !!opened[option.id],
-    );
-    previousOpened.current = opened;
-    if (!changed) return;
-    const timer = setTimeout(
-      () => {
-        cardGrid.current
-          ?.querySelector<HTMLElement>(`.gift-${changed.id} [data-active="true"]`)
-          ?.querySelector<HTMLElement>('button:not(:disabled), input:not(:disabled)')
-          ?.focus({ preventScroll: true });
-      },
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 660,
-    );
-    return () => clearTimeout(timer);
-  }, [opened]);
   const [emailCopied, setEmailCopied] = useState(false);
   const [draftDetails, setDraftDetails] = useState<GiftDetails>({});
   const [editing, setEditing] = useState<Partial<Record<GiftKind, boolean>>>({});
@@ -76,6 +58,20 @@ export function Gifts({
   }
   const choices = data.giftChoices;
   const selected = choices.filter((choice) => choice.mine).length;
+  function flipCard(kind: GiftKind, nextOpen: boolean) {
+    if (pending !== null) return;
+    playCardSound();
+    setOpened((previous) => ({ ...previous, [kind]: nextOpen }));
+  }
+  function handleFaceClick(
+    event: React.MouseEvent<HTMLDivElement>,
+    kind: GiftKind,
+    nextOpen: boolean,
+  ) {
+    const target = event.target as HTMLElement;
+    if (target.closest('button, a, input, label, select, textarea')) return;
+    flipCard(kind, nextOpen);
+  }
   async function choose(kind: GiftKind, selected: boolean, detail?: string) {
     setPending(kind);
     try {
@@ -137,12 +133,13 @@ export function Gifts({
               : option.id === 'pastry'
                 ? `یک بسته ${giftDetailLabel(state?.detail || giftDetailOptions.pastry[0])}`
                 : option.id === 'gift-card'
-                  ? 'کارت هدیهٔ دیجیتال آمازون · ۲۵ دلار کانادا'
+                  ? 'کارت هدیهٔ دیجیتال آمازون (۲۵ دلار کانادا)'
                   : 'یک پین شیر و خورشید';
           const remaining = Math.max(0, option.capacity - (state?.reserved || 0));
           const full = !mine && remaining === 0;
+          const limitReached = !mine && !full && selected >= 2;
           const disabled =
-            pending !== null || data.event.status !== 'open' || full || (!mine && selected >= 2);
+            pending !== null || data.event.status !== 'open' || full || limitReached;
           return (
             <motion.article
               key={option.id}
@@ -176,6 +173,7 @@ export function Gifts({
                     data-active={!opened[option.id]}
                     aria-hidden={!!opened[option.id]}
                     inert={!!opened[option.id]}
+                    onClick={(event) => handleFaceClick(event, option.id, true)}
                   >
                     {mine && (
                       <div className="gift-wrap" aria-hidden="true">
@@ -274,26 +272,12 @@ export function Gifts({
                         <span className="gift-thank-you">سفره با شما قشنگ‌تره ❤️</span>
                       </div>
                     )}
-
-                    {(!mine || option.id === 'gift-card') && (
-                      <button
-                        type="button"
-                        className="gift-turn-trigger"
-                        aria-label={`برگرداندن کارت ${option.title}`}
-                        aria-expanded={!!opened[option.id]}
-                        aria-controls={`gift-back-${option.id}`}
-                        disabled={pending !== null}
-                        onClick={() => {
-                          playCardSound();
-                          setOpened((previous) => ({ ...previous, [option.id]: true }));
-                        }}
-                      >
-                        <span>
-                          <RotateCcw size={16} />{' '}
-                          {mine ? 'راهنمای ارسال هدیه' : 'کارت رو برگردونید'}
-                        </span>
-                      </button>
+                    {full && (
+                      <p className="gift-front-reserved" role="status">
+                        با مهر یکی از عزیزان رزرو شده ❤️
+                      </p>
                     )}
+
                     {mine && (
                       <button
                         type="button"
@@ -313,6 +297,19 @@ export function Gifts({
                         تغییر نظر
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className="gift-turn-trigger"
+                      aria-label={`برگرداندن کارت ${option.title}`}
+                      aria-expanded={!!opened[option.id]}
+                      aria-controls={`gift-back-${option.id}`}
+                      disabled={pending !== null}
+                      onClick={() => flipCard(option.id, true)}
+                    >
+                      <span>
+                        <RotateCcw size={15} /> کارت رو برگردونید
+                      </span>
+                    </button>
                   </div>
                   <div
                     className="gift-face gift-back"
@@ -320,25 +317,27 @@ export function Gifts({
                     data-active={!!opened[option.id]}
                     aria-hidden={!opened[option.id]}
                     inert={!opened[option.id]}
+                    onClick={(event) => handleFaceClick(event, option.id, false)}
                   >
                     <div className="gift-back-heading">
                       <h3>{option.title}</h3>
                     </div>
                     <p className="gift-back-note">{option.note}</p>
-                    <span className={`gift-availability ${mine ? 'is-mine' : ''}`}>
-                      {mine
-                        ? 'این یکی با شماست ❤️'
-                        : full
-                          ? 'این یکی جور شده ❤️'
-                          : `هنوز ${number(remaining)} ${option.id === 'pomegranate' ? 'ظرف' : option.id === 'pastry' ? 'بسته' : option.id === 'gift-card' ? 'کارت' : 'پین'} جا داریم`}
-                    </span>
+                    {mine && (
+                      <span className="gift-availability is-mine">این یکی با شماست ❤️</span>
+                    )}
+                    {full && (
+                      <p className="gift-back-reserved" role="status">
+                        این مورد با مهر یکی از عزیزان رزرو شده و ظرفیتش تکمیل است ❤️
+                      </p>
+                    )}
                     {locked && option.id !== 'gift-card' && (
                       <p className="gift-back-confirmed">
                         <Check size={18} />
                         {selectionLabel}
                       </p>
                     )}
-                    {detailOptions && !locked && (
+                    {detailOptions && !locked && !full && (
                       <fieldset className="gift-detail-picker" disabled={disabled}>
                         <legend>
                           {option.id === 'pomegranate' ? 'نوع دسر انار' : 'پیشنهادهای شیرینی'}
@@ -412,7 +411,7 @@ export function Gifts({
                         )}
                       </div>
                     )}
-                    {!locked && (
+                    {!locked && !full && !limitReached && (
                       <Button
                         variant="outline"
                         disabled={disabled || (!!detailOptions && !currentDetail)}
@@ -424,12 +423,15 @@ export function Gifts({
                             ? 'در حال ثبت…'
                             : mine
                               ? 'ثبت تغییرات'
-                              : full
-                                ? 'این یکی جور شده'
-                                : 'این یکی با ما'}
+                              : 'این یکی با ما'}
                         </span>
                         {mine ? <Check size={17} /> : <Plus size={17} />}
                       </Button>
+                    )}
+                    {limitReached && (
+                      <p className="gift-back-reserved" role="status">
+                        دوتا هدیه انتخاب کردید، کافیه عزیزم ❤️
+                      </p>
                     )}
                     {mine && editing[option.id] && (
                       <div className="gift-edit-actions">
@@ -480,12 +482,9 @@ export function Gifts({
                       className="gift-turn-back"
                       aria-label={`برگشت به روی کارت ${option.title}`}
                       disabled={pending !== null}
-                      onClick={() => {
-                        playCardSound();
-                        setOpened((previous) => ({ ...previous, [option.id]: false }));
-                      }}
+                      onClick={() => flipCard(option.id, false)}
                     >
-                      <RotateCcw size={18} />
+                      <RotateCcw size={15} />
                       <span>کارت رو برگردونید</span>
                     </button>
                   </div>

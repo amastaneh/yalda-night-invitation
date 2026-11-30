@@ -3797,8 +3797,8 @@
   grid-area: 1 / 1;
   width: 100%;
   min-width: 0;
-  min-height: 700px;
-  padding: 26px 20px;
+  min-height: 380px;
+  padding: 22px 18px 56px;
   border: 1px solid #c6bd9d;
   border-radius: 22px;
   color: #243e32;
@@ -3809,6 +3809,7 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition: visibility 0s linear 0.325s;
+  cursor: pointer;
 }
 .gift-face[data-active='false'] {
   position: relative;
@@ -3850,57 +3851,17 @@
 }
 .gift-playing-card .gift-object {
   width: 100%;
-  height: 165px;
-  margin: 0 0 12px;
+  height: 145px;
+  margin: 0 0 8px;
 }
 .gift-playing-card h3 {
-  font-size: 30px;
+  font-size: 28px;
   margin: 0;
 }
-.gift-turn-trigger {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 22px;
-  background: transparent;
-  cursor: pointer;
-  border: 0;
-  z-index: 2;
-  color: #576850;
-  font: inherit;
-  font-size: 13px;
-}
-.gift-turn-trigger > span {
-  position: absolute;
-  bottom: 30px;
-  inset-inline: 30px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-}
-.gift-turn-trigger:focus-visible,
-.gift-front-edit:focus-visible,
-.gift-turn-back:focus-visible {
-  outline: 3px solid #9d3950;
-  outline-offset: 4px;
-}
-.gift-back {
-  transform: rotateY(180deg);
-  text-align: start;
-  padding-bottom: 96px !important;
-}
-.gift-back-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
+.gift-turn-trigger,
 .gift-turn-back {
   position: absolute;
-  bottom: 18px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -3908,15 +3869,64 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 6px 8px;
+  padding: 4px 6px;
   color: #576850;
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   font: inherit;
   font-size: 13px;
   background: transparent;
   cursor: pointer;
+  z-index: 3;
+  transition: color 0.18s ease;
+}
+.gift-turn-trigger > span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.gift-turn-trigger:focus-visible,
+.gift-front-edit:focus-visible,
+.gift-turn-back:focus-visible {
+  outline: 1.5px solid #8c9a83;
+  outline-offset: 3px;
+}
+.gift-back {
+  transform: rotateY(180deg);
+  text-align: start;
+  padding-bottom: 58px !important;
+}
+.gift-back-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.gift-front-reserved {
+  position: relative;
+  z-index: 2;
+  margin: 4px 0 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbbd9f;
+  background: #ffffff80;
+  color: #5f4749;
+  font-size: 12.5px;
+  line-height: 1.7;
+  text-align: center;
+}
+.gift-back-reserved {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #cbbd9f;
+  background: #ffffff75;
+  color: #4f463d;
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: center;
 }
 .gift-back-note {
   font-size: 13px;
@@ -3970,11 +3980,11 @@
 .gift-playing-card.gift-chosen .gift-front {
   border-color: #81956f;
   background: radial-gradient(ellipse at 50% 10%, #fffaf0, transparent 80%), #e0e8d4;
-  padding-bottom: 26px;
+  padding-bottom: 56px;
 }
 .gift-playing-card.gift-chosen .gift-object {
-  height: 190px;
-  margin-bottom: 12px;
+  height: 145px;
+  margin-bottom: 8px;
 }
 .gift-playing-card .gift-selection-summary {
   margin: 0;
@@ -4010,24 +4020,7 @@
   cursor: pointer;
 }
 .winter-gift-grid {
-  grid-auto-rows: 1fr;
-}
-.gift-playing-card .gift-object {
-  height: 210px;
-}
-.gift-playing-card.gift-chosen .gift-turn-trigger {
-  position: relative;
-  inset: auto;
-  width: auto;
-  height: auto;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid #a2ad91;
-  border-radius: 12px;
-  background: #ffffff70;
-}
-.gift-playing-card.gift-chosen .gift-turn-trigger > span {
-  position: static;
+  grid-auto-rows: auto;
 }
 .gift-playing-card.gift-chosen .gift-selection-summary > .gift-thank-you {
   display: block;
@@ -4038,21 +4031,24 @@
   .gift-playing-card:not(.is-flipped):hover .gift-flip-inner {
     transform: rotateY(-5deg) rotateX(3deg);
   }
-  .gift-turn-back:hover,
+  .gift-turn-trigger:hover,
+  .gift-turn-back:hover {
+    color: #243e32;
+  }
   .gift-front-edit:hover {
     background: #fffaf0;
   }
 }
 @media (max-width: 640px) {
   .gift-playing-card .gift-face {
-    min-height: 780px;
-    padding: 24px;
+    min-height: 350px;
+    padding: 20px 18px 54px;
   }
   .gift-playing-card .gift-detail-picker > div {
     grid-template-columns: 1fr;
   }
   .gift-playing-card.gift-chosen .gift-front {
-    padding-bottom: 24px;
+    padding-bottom: 54px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
