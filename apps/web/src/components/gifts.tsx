@@ -379,7 +379,7 @@ export function Gifts({
                           <>
                             <span className="birthday-gift-label">هدیهٔ گروهی تولد</span>
                             <p className="birthday-gift-purpose">
-                              برای پلی‌استیشن و بازی جی‌تی‌ای
+                              سهم کوچیکی برای خرید گروهی پلی‌استیشن و بازی جی‌تی‌ای
                             </p>
                           </>
                         )}
