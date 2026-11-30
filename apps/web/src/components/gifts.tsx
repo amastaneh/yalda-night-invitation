@@ -6,7 +6,7 @@ import { Check, Plus, ArrowUpLeft, Gift, X, Copy, RotateCcw } from 'lucide-react
 import { toast } from 'sonner';
 import { api, basePath } from '@/lib/api';
 import { playCardSound } from '@/lib/party-sound';
-import { number, type InvitationData } from '../../../../packages/shared/src';
+import { type InvitationData } from '../../../../packages/shared/src';
 import {
   birthdayGift,
   giftOptions,
@@ -108,13 +108,6 @@ export function Gifts({
             <br />
             اگه اصرار دارید، یکی از این‌ها عالیه و دوتا واقعاً کافیه 😄 دوستتون داریم ❤️
           </p>
-        </div>
-        <div className="gift-selection-count" role="status">
-          <span>{number(selected)}</span> از ۲ انتخاب{' '}
-          <div className="selection-dots" aria-hidden="true">
-            <i className={selected > 0 ? 'filled' : ''} />
-            <i className={selected > 1 ? 'filled' : ''} />
-          </div>
         </div>
       </div>
       <div className="winter-gift-grid" ref={cardGrid}>
