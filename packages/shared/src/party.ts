@@ -39,7 +39,13 @@ export const birthdayGift = {
   digitalUrl: 'https://www.amazon.ca/dp/B0F2N3HK6N?th=1&gpo=25',
 };
 export const giftDetailOptions = {
-  pomegranate: ['انار دانه‌شده', 'انار قاچ‌شده', 'ژله انار', 'چیزکیک انار', 'دسر اناری دیگر'],
+  pomegranate: [
+    'انار دانه‌شده',
+    'انار قاچ‌شده',
+    'ژله انار',
+    'چیزکیک انار',
+    'دسر اناری دیگر'
+  ],
   pastry: [
     'شیرینی زبان نرم',
     'نون خامه‌ای ریز',
@@ -50,16 +56,11 @@ export const giftDetailOptions = {
   ],
 } as const;
 export type GiftDetails = Partial<Record<keyof typeof giftDetailOptions, string>>;
-export const giftDetailLabel = (detail: string) =>
-  detail === 'شیرینی لطیفه' ? 'نون خامه‌ای ریز' : detail;
 export type GiftChoice = { kind: GiftKind; reserved: number; mine: boolean; detail?: string };
 export const fortunes = [
   { poem: 'بر سر آنم که گر ز دست برآید\nدست به کاری زنم که غصه سر آید', ghazal: 232 },
   { poem: 'یوسف گمگشته بازآید به کنعان غم مخور\nکلبهٔ احزان شود روزی گلستان غم مخور', ghazal: 255 },
-  {
-    poem: 'درخت دوستی بنشان که کام دل به بار آرد\nنهال دشمنی برکن که رنج بی‌شمار آرد',
-    ghazal: 115,
-  },
+  { poem: 'درخت دوستی بنشان که کام دل به بار آرد\nنهال دشمنی برکن که رنج بی‌شمار آرد', ghazal: 115, },
   { poem: 'رسید مژده که ایام غم نخواهد ماند\nچنان نماند چنین نیز هم نخواهد ماند', ghazal: 179 },
   { poem: 'به حسن و خلق و وفا کس به یار ما نرسد\nتو را در این سخن انکار کار ما نرسد', ghazal: 153 },
 ] as const;

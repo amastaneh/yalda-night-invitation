@@ -11,7 +11,6 @@ import {
   birthdayGift,
   giftOptions,
   giftDetailOptions,
-  giftDetailLabel,
   type GiftDetails,
   type GiftKind,
 } from '../../../../packages/shared/src/party';
@@ -129,9 +128,9 @@ export function Gifts({
             mine && !editing[option.id] ? state?.detail : draftDetails[detailKind] || state?.detail;
           const selectionLabel =
             option.id === 'pomegranate'
-              ? `یک ظرف ${giftDetailLabel(state?.detail || giftDetailOptions.pomegranate[0])}`
+              ? `یک ظرف ${state?.detail || giftDetailOptions.pomegranate[0]}`
               : option.id === 'pastry'
-                ? `یک بسته ${giftDetailLabel(state?.detail || giftDetailOptions.pastry[0])}`
+                ? `یک بسته ${state?.detail || giftDetailOptions.pastry[0]}`
                 : option.id === 'gift-card'
                   ? 'کارت هدیهٔ دیجیتال آمازون (۲۵ دلار کانادا)'
                   : 'یک پین شیر و خورشید';
@@ -360,7 +359,7 @@ export function Gifts({
                                     }));
                                   }}
                                 />
-                                <span>{giftDetailLabel(detail)}</span>
+                                <span>{detail}</span>
                                 {option.id === 'pomegranate' && detailIndex === 0 && (
                                   <small>پیشنهاد اصلی</small>
                                 )}

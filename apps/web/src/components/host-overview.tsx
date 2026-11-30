@@ -14,11 +14,7 @@ import {
 import { requestApi } from '@/lib/transport';
 import { formatVehicle } from '@/lib/vehicle-display';
 import { HostFamilyEditor, type ManagedFamily } from './host-family-editor';
-import {
-  giftOptions,
-  giftDetailLabel,
-  type GiftDetails,
-} from '../../../../packages/shared/src/party';
+import { giftOptions, type GiftDetails } from '../../../../packages/shared/src/party';
 import type { Attendance, Vehicle } from '../../../../packages/shared/src';
 
 type Family = {
@@ -51,7 +47,7 @@ const personLabels: Record<Attendance, string> = {
 function giftName(f: Family, id: string) {
   const option = giftOptions.find((o) => o.id === id);
   const detail = f.giftDetails?.[id as keyof GiftDetails];
-  return detail ? giftDetailLabel(detail) : option?.title || id;
+  return detail || option?.title || id;
 }
 export function HostOverview({
   accessKey,
