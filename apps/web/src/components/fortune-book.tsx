@@ -11,6 +11,7 @@ export function FortuneBook({
 }) {
   const [peeking, setPeeking] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bookRef = useRef<HTMLButtonElement | null>(null);
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
@@ -18,9 +19,19 @@ export function FortuneBook({
     [],
   );
   useEffect(() => {
-    if (!interactive || opening) return;
-    const intro = setTimeout(() => peek(), 450);
-    return () => clearTimeout(intro);
+    if (!interactive || opening || !bookRef.current) return;
+    const node = bookRef.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          peek();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [interactive]);
   function peek() {
     if (timer.current) return;
@@ -65,6 +76,7 @@ export function FortuneBook({
   const className = `fortune-book ${opening || peeking ? 'book-peeking' : ''} ${opening ? 'book-seeking' : ''}`;
   return interactive ? (
     <button
+      ref={bookRef}
       type="button"
       className={`${className} fortune-book-toy`}
       aria-label="ورق زدن دیوان حافظ"
