@@ -1989,17 +1989,25 @@
   letter-spacing: 0.5px;
 }
 .birthday-gift-details {
-  margin-block: 8px 16px;
+  margin: 14px 0 18px;
   font-size: 11px;
   text-align: start;
 }
 .birthday-gift-label {
-  display: inline-block;
-  font-size: 10px;
-  color: #735322;
-  border-bottom: 1px solid #73532255;
-  padding-bottom: 3px;
-  margin-bottom: 7px;
+  display: block;
+  font-size: 11px;
+  color: #5b6957;
+  margin-bottom: 8px;
+}
+.winter-gift-card .birthday-gift-details p.birthday-gift-purpose {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #c8ccb8;
+  border-radius: 8px;
+  background: #ffffff38;
+  color: #394d3b;
+  font-size: 12px;
+  line-height: 1.8;
 }
 .winter-gift-card .birthday-gift-details p {
   min-height: 0;

@@ -378,7 +378,9 @@ export function Gifts({
                         {!mine && (
                           <>
                             <span className="birthday-gift-label">هدیهٔ گروهی تولد</span>
-                            <p>برای پلی‌استیشن ۵ اسلیم دیسک‌خور و بازی جی‌تی‌ای ۶.</p>
+                            <p className="birthday-gift-purpose">
+                              برای پلی‌استیشن و بازی جی‌تی‌ای
+                            </p>
                           </>
                         )}
                         {mine && (
