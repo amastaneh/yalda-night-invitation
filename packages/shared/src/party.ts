@@ -51,7 +51,7 @@ export const giftDetailOptions = {
 } as const;
 export type GiftDetails = Partial<Record<keyof typeof giftDetailOptions, string>>;
 export const giftDetailLabel = (detail: string) =>
-  detail === 'شیرینی لطیفه' ? 'شیرینی خامه‌ای' : detail;
+  detail === 'شیرینی لطیفه' ? 'نون خامه‌ای ریز' : detail;
 export type GiftChoice = { kind: GiftKind; reserved: number; mine: boolean; detail?: string };
 export const fortunes = [
   { poem: 'بر سر آنم که گر ز دست برآید\nدست به کاری زنم که غصه سر آید', ghazal: 232 },
