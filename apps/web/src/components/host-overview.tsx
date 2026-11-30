@@ -10,6 +10,7 @@ import {
   Gift,
   ArrowUpLeft,
   Pencil,
+  MessageSquareText,
 } from 'lucide-react';
 import { requestApi } from '@/lib/transport';
 import { formatVehicle } from '@/lib/vehicle-display';
@@ -111,6 +112,10 @@ export function HostOverview({
     }
   }
   const url = (slug: string) => `${siteUrl}/invite/${slug}`;
+  const inviteMessage = (f: Family) => {
+    const greetingName = f.name.trim().replace(/^خانواده[ٔ‌ی‌]*\s+/u, '');
+    return `${greetingName} جان دوست داشتنی،\nخیلی خوشحال میشیم که امسال شب یلدا و تولد امیر رو کنار هم جشن بگیریم.\n\nسه شنبه ۲۲ دسامبر ساعت ۷ شب\nلطفاً اطلاعات بیشتر رو تو لینک زیر ببینید.\n${url(f.slug)}`;
+  };
   const total = families.flatMap((f) => f.members);
   const searched = families.filter((f) =>
     `${f.name} ${f.slug} ${f.members.map((m) => m.name).join(' ')} ${f.vehicle?.plate || ''} ${f.vehicle?.brand || ''} ${f.gifts.map((id) => giftName(f, id)).join(' ')}`
@@ -415,6 +420,18 @@ export function HostOverview({
                             <Pencil size={15} />
                           </button>
                         )}
+                        <button
+                          className="host-icon-button"
+                          aria-label={`کپی پیام دعوت ${f.name}`}
+                          title="کپی پیام دعوت"
+                          onClick={() => void copy(inviteMessage(f), `msg:${f.slug}`)}
+                        >
+                          {copied === `msg:${f.slug}` ? (
+                            <Check size={15} />
+                          ) : (
+                            <MessageSquareText size={15} />
+                          )}
+                        </button>
                         <button
                           className="host-icon-button"
                           aria-label={`کپی لینک ${f.name}`}
