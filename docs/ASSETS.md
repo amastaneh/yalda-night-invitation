@@ -28,7 +28,7 @@ The hero WebP remains unchanged. Candle and tea motion are transparent SVG overl
 
 ## Earlier design (retained source history)
 
-`apps/web/public/images/yalda-hero.webp` is a project-specific AI-generated photographic asset, created with the built-in imagegen tool and converted from its PNG output to a 148 KB WebP using Sharp. It is a photographic rendering, not documentary photography. There are no third-party stock-photo licenses to track for this asset.
+`apps/web/public/images/yalda-dusk.webp` is a project-specific AI-generated photographic asset, created with the built-in imagegen tool and converted to WebP. It is a photographic rendering, not documentary photography. There are no third-party stock-photo licenses to track for this asset.
 
 Final prompt:
 

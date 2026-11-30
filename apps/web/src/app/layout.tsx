@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     locale: 'fa_IR',
     images: [
       {
-        url: '/images/yalda-hero.webp',
+        url: '/images/yalda-dusk.webp',
         alt: 'یلدا | بلندترین شب، کنار هم',
       },
     ],
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'یلدا | بلندترین شب، کنار هم',
     description: 'دعوتی برای باهم بودن در بلندترین شب سال',
-    images: ['/images/yalda-hero.webp'],
+    images: ['/images/yalda-dusk.webp'],
   },
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
