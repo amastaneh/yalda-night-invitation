@@ -2170,11 +2170,14 @@
 }
 @media (max-width: 640px) {
   .gift-detail-picker > div {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
-  .gift-detail-picker label {
-    min-height: 34px;
-    padding: 6px 8px;
+  .gift-detail-picker label,
+  .gift-detail-picker label.detail-primary {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 7px 8px;
   }
 }
 .little-gift-card.amazon-gift-card > .amazon-smile {
@@ -4026,7 +4029,7 @@
   cursor: pointer;
 }
 .winter-gift-grid {
-  grid-auto-rows: auto;
+  grid-auto-rows: 1fr;
 }
 .gift-playing-card.gift-chosen .gift-selection-summary > .gift-thank-you {
   display: block;
@@ -4047,11 +4050,17 @@
 }
 @media (max-width: 640px) {
   .gift-playing-card .gift-face {
-    min-height: 350px;
+    min-height: 360px;
     padding: 20px 18px 54px;
   }
   .gift-playing-card .gift-detail-picker > div {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gift-playing-card .gift-detail-picker label,
+  .gift-playing-card .gift-detail-picker label.detail-primary {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 7px 8px;
   }
   .gift-playing-card.gift-chosen .gift-front {
     padding-bottom: 54px;
