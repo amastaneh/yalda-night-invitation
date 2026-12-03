@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import guests from '../../config/guests.json';
+import guests from '../fixtures/families';
 import {
   applyGuestRequest,
   emptyState,
@@ -7,7 +7,7 @@ import {
   overview,
   PartyError,
   type PartyState,
-} from '../../packages/party/src/state';
+} from '../fixtures/legacy-party';
 import { githubStore, transact, type StateStore } from '../../packages/party/src/github';
 import { POST } from '../../apps/web/src/app/api/party/route';
 import hosting from '../../config/hosting.json';

@@ -45,10 +45,10 @@ Archiving disables an invitation and excludes its gift reservations from active 
 4. Save the target connection string to an ignored file, then run:
 
 ```sh
-pnpm exec tsx scripts/neon-migrate.ts work/private-data/target-neon-url.txt
+pnpm exec tsx scripts/neon-migrate.ts work/private-data/target-neon-url.txt work/private-data/legacy-roster.json
 ```
 
-The script applies `packages/party/migrations/001-neon.sql`, imports families, members, attendance, choices, vehicles and the retained daily fortune inside one transaction, checks counts and commits only after verification. It refuses to import twice over existing data. The JSON adapter did not track an independent RSVP timestamp, so historical submission times are not invented.
+The second argument is an explicitly supplied private JSON archive containing the old family names, member names, invitation codes and optional legacy IDs. Keep it outside Git under the ignored `work/private-data/` directory. There is no committed roster or default import source. The script validates that archive before connecting, applies `packages/party/migrations/001-neon.sql`, imports families, members, attendance, choices, vehicles and the retained daily fortune inside one transaction, checks counts and commits only after verification. It refuses to import twice over existing data. The JSON adapter did not track an independent RSVP timestamp, so historical submission times are not invented. This one-time importer must not be run as part of deployment or normal startup.
 
 Before switching Vercel, fetch the GitHub data branch again and compare its commit with `party_migrations.source_sha`. If it changed after import, reconcile those changes first. Keep the old data branch and encryption key for rollback. Do not enable two writable stores at once or restore the old store after new database writes without reconciling them.
 
@@ -64,7 +64,7 @@ For an existing installation, test migrations on the isolated Neon branch first.
 
 Use `/admin/`; the former host URL redirects there. Enter the private host password; the server issues an eight-hour HttpOnly, SameSite=Strict cookie, Secure over HTTPS. Both host reads and writes require this session when Neon is active. The invitation code is not an admin credential.
 
-The host can add families, add/remove/rename members, change attendance, correct gift choices or vehicle details, and deactivate invitations. New invitation routes work immediately without a code deployment. Names and codes in `config/guests.json` are now only migration seeds and test fixtures; editing that file does not change the live roster.
+The host can add families, add/remove/rename members, change attendance, correct gift choices or vehicle details, and deactivate invitations. New invitation routes work immediately without a code deployment. Neon is the only source of real family names and invitation codes. The former committed roster has been removed; automated fixtures are entirely synthetic and never seed production.
 
 ## Agent tooling
 

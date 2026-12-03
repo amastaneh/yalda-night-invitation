@@ -10,7 +10,7 @@ import {
 } from '../../packages/party/src/neon';
 import { importLegacy } from '../../packages/party/src/migration';
 import { emptyState } from '../../packages/party/src/state';
-import roster from '../../config/guests.json';
+import roster from '../fixtures/families';
 import { loginHost, requireHost } from '../../packages/party/src/host-auth';
 let pg: PGlite;
 let db: SqlConnection;

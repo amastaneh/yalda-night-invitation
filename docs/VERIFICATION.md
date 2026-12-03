@@ -1,5 +1,15 @@
 # Verification
 
+Historical entries below describe earlier implementations. The current application uses Neon only. The real guest roster has been removed from source; automated tests use synthetic families. See [NEON.md](NEON.md).
+
+## Guest roster removal — December 3, 2026
+
+- Removed the committed private roster and all production/test imports. Neon rows, identifiers, invitation routes and database migrations remain unchanged. Legacy imports now require an explicit private file.
+- 79 unit/integration tests, TypeScript checks, changed-file ESLint and the isolated Next.js production build passed with a deliberately invalid local database URL.
+- All 12 selected Chromium/WebKit assertions for RSVP edits, declined households, host filtering and Hafez completed successfully against the isolated production build using synthetic families and intercepted API requests.
+- The broader browser run exposed six failures in older gift-card assertions; these are not included as passing checks. Global lint still reports the existing missing dependency warning in fortune-book.tsx.
+- No production database connection or mutation was performed.
+
 ## Dessert choices and Persian gift guidance — November 27, 2026
 
 - Renamed the five shared pomegranate slots to “دسر انار”. Seeded pomegranate is the suggested default; guests can choose wedges, jelly, cheesecake or another pomegranate dessert. Pastry choices use the eight suggestions in the host's reference image, without presenting its illustrative percentages as requirements.
@@ -17,7 +27,7 @@
 
 ## JSON roster and readonly host dashboard — November 27, 2026
 
-- Added the supplied 18 families (37 members) in `config/guests.json`, each with a unique six-digit invitation path. A separate local-only `/invite/test` uses Amir and Faye and makes no guest API requests.
+- Added the supplied 18 families (37 members) in the former JSON roster (now removed), each with a unique six-digit invitation path. A separate local-only `/invite/test` uses Amir and Faye and makes no guest API requests.
 - Added a readonly host dashboard with current attendance, gift counts, search and individual/all invitation-link copying. Its mobile header wraps and search takes a full row on narrow screens. All eight new desktop/mobile/tablet/WebKit checks passed; the 36 existing journeys also passed in the broader run.
 - All 59 unit/integration tests passed, including GitHub SHA conflict retries that prevent concurrent overbooking, gift limits, persistent daily fortunes, RSVP revision checks and same-host requests behind the Next proxy. Lint and typecheck passed; native Next production build and legacy Worker dry-run passed.
 - Live GitHub writes require the owner's server-only `GITHUB_TOKEN` in Vercel Production. The data branch is independent from `main` and disabled for Vercel deployments.

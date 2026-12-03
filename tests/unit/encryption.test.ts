@@ -7,7 +7,7 @@ const vehicle = { brand: 'Toyota Corolla', color: 'سفید', plate: 'TEST 123' 
 const fixture = () => ({
   version: 1 as const,
   responses: {
-    '103617': { statuses: {}, gifts: [], revision: 1, fortune: null, updatedAt: '', vehicle },
+    '900001': { statuses: {}, gifts: [], revision: 1, fortune: null, updatedAt: '', vehicle },
   },
 });
 afterEach(() => {

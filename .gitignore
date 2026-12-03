@@ -16,3 +16,5 @@ work/
 .local-*.json
 apps/api/wrangler.production.json
 .neon
+# Real rosters belong in Neon or an ignored private migration archive, never source control.
+/config/guests.json

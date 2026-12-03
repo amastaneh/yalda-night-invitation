@@ -1,5 +1,25 @@
 import type { SqlConnection } from './neon';
 import type { PartyState } from './state';
+import { z } from 'zod';
+
+const legacyRosterSchema = z
+  .array(
+    z.object({
+      slug: z.string().regex(/^[0-9]{6}$/),
+      legacyId: z.number().int().positive().optional(),
+      name: z.string().trim().min(1).max(200),
+      members: z.array(z.string().trim().min(1).max(200)).min(1).max(50),
+    }),
+  )
+  .min(1)
+  .refine(
+    (rows) => new Set(rows.map((row) => row.slug)).size === rows.length,
+    'Duplicate invitation code',
+  );
+
+export function parseLegacyRoster(value: unknown) {
+  return legacyRosterSchema.parse(value);
+}
 export async function importLegacy(
   db: SqlConnection,
   roster: { slug: string; legacyId?: number; name: string; members: string[] }[],

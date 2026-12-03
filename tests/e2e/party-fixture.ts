@@ -1,11 +1,11 @@
 import { test as base, expect } from '@playwright/test';
-import guests from '../../config/guests.json' with { type: 'json' };
+import guests from '../fixtures/families';
 import {
   applyGuestRequest,
   emptyState,
   PartyError,
   type PartyInput,
-} from '../../packages/party/src/state';
+} from '../fixtures/legacy-party';
 
 // Exercise the production guest protocol and business rules without writing live party data.
 export const fixtureFamily = guests.find((family) => family.members.length === 2)!;

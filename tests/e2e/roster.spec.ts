@@ -1,6 +1,6 @@
 import { test, expect, fixtureFamily, invitationPath } from './party-fixture';
 import AxeBuilder from '@axe-core/playwright';
-import guests from '../../config/guests.json' with { type: 'json' };
+import guests from '../fixtures/families';
 import hosting from '../../config/hosting.json' with { type: 'json' };
 
 test('declining the whole family hides parking and clears an unfinished vehicle request', async ({
@@ -332,7 +332,7 @@ test('readonly host page shows all families and searches without edit controls',
   await expect(dessertRegister.getByRole('progressbar')).toHaveAttribute('value', '1');
   await page.getByRole('button', { name: /^خانواده‌ها/ }).click();
   await expect(page.getByRole('button', { name: /افزودن|ویرایش|حذف/ })).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'جست‌وجوی مهمان' }).fill('دلاوریان');
+  await page.getByRole('textbox', { name: 'جست‌وجوی مهمان' }).fill(guests[1].name);
   await expect(page.locator('.host-family')).toHaveCount(1);
   await page.getByRole('button', { name: 'پارکینگ ۱', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('خودرویی با این مشخصات پیدا نشد.');

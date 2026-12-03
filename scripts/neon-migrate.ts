@@ -1,17 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { Client } from 'pg';
-import roster from '../config/guests.json' with { type: 'json' };
 import { decodeState } from '../packages/party/src/encryption';
-import { importLegacy } from '../packages/party/src/migration';
+import { importLegacy, parseLegacyRoster } from '../packages/party/src/migration';
 try {
   process.loadEnvFile('apps/web/.env.local');
 } catch {
   /* environment may be injected */
 }
 const urlFile = process.argv[2];
-if (!urlFile)
-  throw new Error('Usage: pnpm exec tsx scripts/neon-migrate.ts <private-connection-file>');
+const rosterFile = process.argv[3];
+if (!urlFile || !rosterFile)
+  throw new Error(
+    'Usage: pnpm exec tsx scripts/neon-migrate.ts <private-connection-file> <private-roster-json-file>',
+  );
+// A legacy import is explicit and offline-supplied, never an application seed or fallback.
+const roster = parseLegacyRoster(
+  JSON.parse(readFileSync(rosterFile, 'utf8').replace(/^\uFEFF/, '')),
+);
 const pooled = readFileSync(urlFile, 'utf8').trim();
 const url = new URL(pooled);
 url.hostname = url.hostname.replace('-pooler.', '.');
