@@ -39,20 +39,38 @@ test('Neon host can add and edit a family and use its new invitation immediately
     await dialog.getByLabel('کارت هدیه', { exact: true }).check();
     await dialog.getByLabel('پارکینگ نیاز دارند', { exact: true }).check();
     await dialog.getByLabel('برند و مدل', { exact: true }).fill('Toyota Corolla');
-    await expect(dialog.locator('.host-edit-vehicle input')).toHaveCount(3);
+    const vehicleFields = dialog.locator('.host-edit-vehicle input');
+    await expect(vehicleFields).toHaveCount(4);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [brand, color, plate, spot] = await vehicleFields.evaluateAll((inputs) =>
+        inputs.map((input) => input.getBoundingClientRect().top),
+      );
+      expect(brand).toBeCloseTo(color, 0);
+      expect(plate).toBeCloseTo(spot, 0);
+      expect(plate).toBeGreaterThan(brand);
+    }
     await dialog.getByLabel('رنگ', { exact: true }).fill('سفید');
     await dialog.getByLabel('پلاک', { exact: true }).fill('NEON TEST');
+    await dialog.getByLabel('شمارهٔ پارکینگ رزروشده', { exact: true }).fill('۴۲');
     await dialog.getByRole('button', { name: 'ذخیرهٔ اطلاعات', exact: true }).click();
     await expect(dialog).not.toBeVisible();
     await expect(family).toContainText('مهمان ویرایش‌شده');
     await expect(family).toContainText('NEON TEST');
+    await expect(family).toContainText('پارکینگ رزروشده ۴۲');
+    await page.goto(`/invite/${slug}/`);
+    const parkingShortcut = page.getByRole('link', { name: 'پارکینگ رزروشدهٔ شما' });
+    await parkingShortcut.click();
+    await expect(page).toHaveURL(/#reserved-parking$/);
+    const reservation = page.locator('#reserved-parking');
+    await expect(reservation).toHaveText(/شمارهٔ پارکینگ رزروشده\s*۴۲/);
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      await expect(reservation).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false,
       );
     }
-    await page.goto(`/invite/${slug}/`);
     await expect(page.locator('#rsvp')).toContainText('مهمان ویرایش‌شده');
     await expect(
       page.getByRole('radio', { name: 'مهمان ویرایش‌شده، می‌آیم', exact: true }),

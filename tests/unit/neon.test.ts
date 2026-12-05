@@ -26,6 +26,7 @@ beforeAll(async () => {
   await pg.exec(readFileSync('packages/party/migrations/001-neon.sql', 'utf8'));
   await pg.exec(readFileSync('packages/party/migrations/002-vehicle-identity-prepare.sql', 'utf8'));
   await pg.exec(readFileSync('packages/party/migrations/003-vehicle-identity.sql', 'utf8'));
+  await pg.exec(readFileSync('packages/party/migrations/004-reserved-parking-number.sql', 'utf8'));
 });
 afterAll(async () => {
   await pg.close();
@@ -149,6 +150,26 @@ describe('Neon relational party storage', () => {
     await databaseSaveFamily(db, { ...f, active: false });
     await expect(databaseInvitation(db, roster[0].slug)).rejects.toThrow('معتبر');
     expect((await databaseOverview(db))[0].active).toBe(false);
+  });
+  it('stores and clears parking assignments and returns only the invited family’s number', async () => {
+    const getFamily = async () => (await databaseOverview(db))[0];
+    const existing = await getFamily();
+    expect(existing.reservedParkingNumber).toBeNull();
+    await expect(
+      databaseSaveFamily(db, { ...existing, reservedParkingNumber: 12.5 }),
+    ).rejects.toThrow('عدد صحیح مثبت');
+    await databaseSaveFamily(db, { ...existing, reservedParkingNumber: 42 });
+    const assigned = await getFamily();
+    expect(assigned.reservedParkingNumber).toBe(42);
+    expect((await databaseInvitation(db, String(assigned.slug))).reservedParkingNumber).toBe(42);
+    expect((await databaseInvitation(db, roster[1].slug)).reservedParkingNumber).toBeNull();
+    const { reservedParkingNumber, ...olderPayload } = assigned;
+    expect(reservedParkingNumber).toBe(42);
+    await databaseSaveFamily(db, olderPayload);
+    expect((await getFamily()).reservedParkingNumber).toBe(42);
+    await databaseSaveFamily(db, { ...(await getFamily()), reservedParkingNumber: null });
+    expect((await getFamily()).reservedParkingNumber).toBeNull();
+    expect((await databaseInvitation(db, String(assigned.slug))).reservedParkingNumber).toBeNull();
   });
   it('requires a valid private, expiring host session', () => {
     vi.stubEnv('HOST_ADMIN_PASSWORD', 'a-long-private-test-password');

@@ -66,6 +66,8 @@ Use `/admin/`; the former host URL redirects there. Enter the private host passw
 
 The host can add families, add/remove/rename members, change attendance, correct gift choices or vehicle details, and deactivate invitations. New invitation routes work immediately without a code deployment. Neon is the only source of real family names and invitation codes. The former committed roster has been removed; automated fixtures are entirely synthetic and never seed production.
 
+Apply schema migration `004` before running the app with reserved parking numbers. Each family can have one optional positive integer assignment stored in `party_families`, available in the host overview and editor and in that family's invitation.
+
 ## Agent tooling
 
 - Official `neon` and `neon-postgres` skills are installed in `.agents/skills/` and pinned in `skills-lock.json`.

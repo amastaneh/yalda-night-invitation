@@ -57,15 +57,23 @@ async function family(db: SqlConnection, slug: unknown) {
   if (typeof slug !== 'string' || !/^[0-9]{1,12}$/.test(slug))
     throw new PartyError(401, 'این دعوت‌نامه معتبر نیست.');
   const { rows } = await db.query(
-    'SELECT id, slug, name, revision FROM party_families WHERE active AND (slug=$1 OR legacy_slug=$1)',
+    `SELECT id, slug, name, revision, reserved_parking_number AS "reservedParkingNumber"
+     FROM party_families WHERE active AND (slug=$1 OR legacy_slug=$1)`,
     [slug],
   );
   if (!rows.length) throw new PartyError(401, 'این دعوت‌نامه معتبر نیست.');
-  return rows[0] as { id: number; slug: string; name: string; revision: number };
+  return rows[0] as {
+    id: number;
+    slug: string;
+    name: string;
+    revision: number;
+    reservedParkingNumber: number | null;
+  };
 }
 export async function databaseOverview(db: SqlConnection) {
   const { rows } =
     await db.query(`SELECT f.id, f.slug, f.name, f.active, f.revision, f.rsvp_submitted_at AS "rsvpSubmittedAt",
+    f.reserved_parking_number AS "reservedParkingNumber",
     (SELECT jsonb_agg(jsonb_build_object('id',m.id::text,'name',m.name,'status',m.status) ORDER BY m.position,m.id) FROM party_members m WHERE m.family_id=f.id) AS members,
     COALESCE((SELECT jsonb_agg(g.gift_id ORDER BY g.gift_id) FROM party_family_gifts g WHERE g.family_id=f.id),'[]') AS gifts,
     COALESCE((SELECT jsonb_object_agg(g.gift_id,g.detail) FROM party_family_gifts g WHERE g.family_id=f.id AND g.detail IS NOT NULL),'{}') AS "giftDetails",
@@ -108,6 +116,7 @@ export async function databaseInvitation(db: SqlConnection, slug: string): Promi
     members: members.map((m) => ({ ...m, kind: 'adult', isPlusOne: 0 })),
     response: { dietary: '', allergies: '', message: '', contact: '' },
     vehicle: vehicles[0] || null,
+    reservedParkingNumber: f.reservedParkingNumber,
     attending: members.filter((m) => m.status === 'attending').length,
     campaigns: [],
     pledges: [],
@@ -255,6 +264,16 @@ export async function databaseSaveFamily(db: SqlConnection, body: Record<string,
     throw new PartyError(400, 'نام خانواده و اعضا را کامل وارد کنید.');
   const slug = String(body.slug || '');
   if (!/^[0-9]{6}$/.test(slug)) throw new PartyError(400, 'کد دعوت باید شش رقم باشد.');
+  const parkingNumber = body.reservedParkingNumber;
+  if (
+    parkingNumber !== undefined &&
+    parkingNumber !== null &&
+    (typeof parkingNumber !== 'number' ||
+      !Number.isInteger(parkingNumber) ||
+      parkingNumber < 1 ||
+      parkingNumber > 2147483647)
+  )
+    throw new PartyError(400, 'شمارهٔ پارکینگ باید یک عدد صحیح مثبت باشد.');
   let id: number;
   if (body.id) {
     const { rows } = await db.query('SELECT id,revision FROM party_families WHERE id=$1', [
@@ -268,13 +287,14 @@ export async function databaseSaveFamily(db: SqlConnection, body: Record<string,
     const { rows: original } = await db.query('SELECT slug FROM party_families WHERE id=$1', [id]);
     if (slug !== original[0].slug) throw new PartyError(400, 'کد دعوت خانوادهٔ موجود ثابت است.');
     await db.query(
-      'UPDATE party_families SET name=$1,active=$2,revision=revision+1,updated_at=now() WHERE id=$3',
-      [body.name.trim(), body.active !== false, id],
+      `UPDATE party_families SET name=$1,active=$2,revision=revision+1,updated_at=now(),
+       reserved_parking_number=CASE WHEN $4 THEN $5 ELSE reserved_parking_number END WHERE id=$3`,
+      [body.name.trim(), body.active !== false, id, parkingNumber !== undefined, parkingNumber],
     );
   } else {
     const { rows } = await db.query(
-      'INSERT INTO party_families(name,slug) VALUES($1,$2) RETURNING id',
-      [body.name.trim(), slug],
+      'INSERT INTO party_families(name,slug,reserved_parking_number) VALUES($1,$2,$3) RETURNING id',
+      [body.name.trim(), slug, parkingNumber],
     );
     id = Number(rows[0].id);
   }

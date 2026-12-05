@@ -41,6 +41,7 @@ import {
 import type { InvitationData } from '../../../../packages/shared/src';
 const Rsvp = dynamic(() => import('./rsvp').then((m) => m.Rsvp));
 const Gifts = dynamic(() => import('./gifts').then((m) => m.Gifts));
+const parkingNumberFormat = new Intl.NumberFormat('fa-IR', { useGrouping: false });
 
 const gentleArrival = {
   initial: { opacity: 0, y: 22 },
@@ -177,6 +178,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
     }
   }
   const event = data?.event;
+  const reservedParkingNumber = data?.reservedParkingNumber;
   const contacts = (event?.contact || '')
     .split('·')
     .map((phone) => phone.trim())
@@ -287,6 +289,15 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                 : error || 'با لینک اختصاصی خانواده وارد شوید.'}
             </div>
           )}
+          {reservedParkingNumber != null && (
+            <motion.a
+              className="winter-parking-shortcut"
+              href="#reserved-parking"
+              variants={introItem}
+            >
+              <SquareParking size={17} aria-hidden="true" /> پارکینگ رزروشدهٔ شما
+            </motion.a>
+          )}
           <div className="winter-signature">
             <span aria-hidden="true">✧</span> یک دورهمیِ ایرانی <span className="winter-line" />
           </div>
@@ -315,6 +326,12 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   </span>
                   {event.venue.includes('Sloane') && <small>{event.entrance}</small>}
                 </span>
+                {reservedParkingNumber != null && (
+                  <dl className="venue-parking-reservation" id="reserved-parking">
+                    <dt>شمارهٔ پارکینگ رزروشده</dt>
+                    <dd dir="ltr">{parkingNumberFormat.format(reservedParkingNumber)}</dd>
+                  </dl>
+                )}
                 <nav className="venue-route-links" aria-label="مسیریابی مهمانی">
                   <a
                     className="venue-map-button venue-action"
@@ -373,8 +390,9 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   <div className="venue-contact-intro">
                     <h3>هماهنگی ورود و پارکینگ</h3>
                     <p>
-                      برای ورود یا پارکینگ، با یکی از ما هماهنگ کنید؛ مشخصات خودرو را هم در پاسخ
-                      دعوت بنویسید.
+                      {reservedParkingNumber != null
+                        ? 'اگر برای ورود یا پیدا کردن جای پارک کمک خواستید، با یکی از ما تماس بگیرید.'
+                        : 'برای ورود یا پارکینگ، با یکی از ما هماهنگ کنید؛ مشخصات خودرو را هم در پاسخ دعوت بنویسید.'}
                     </p>
                   </div>
                   <div className="venue-contact-links">

@@ -127,6 +127,7 @@ export interface RegistryItem {
 }
 export interface InvitationData {
   vehicle?: Vehicle | null;
+  reservedParkingNumber?: number | null;
   giftChoices: import('./party').GiftChoice[];
   dailyFortune: import('./party').DailyFortune | null;
   eventId: string;

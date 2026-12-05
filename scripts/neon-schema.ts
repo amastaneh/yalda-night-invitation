@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { Client } from 'pg';
 
-const [urlFile, through = '003'] = process.argv.slice(2);
-if (!urlFile || !['002', '003'].includes(through))
-  throw new Error('Usage: pnpm exec tsx scripts/neon-schema.ts <private-url-file> [002|003]');
+const [urlFile, through = '004'] = process.argv.slice(2);
+if (!urlFile || !['002', '003', '004'].includes(through))
+  throw new Error('Usage: pnpm exec tsx scripts/neon-schema.ts <private-url-file> [002|003|004]');
 const url = new URL(readFileSync(urlFile, 'utf8').trim());
 url.hostname = url.hostname.replace('-pooler.', '.');
 const client = new Client({ connectionString: url.toString(), connectionTimeoutMillis: 20000 });
@@ -29,7 +29,7 @@ try {
   const backup = `work/private-data/neon-schema-before-${Date.now()}.json`;
   writeFileSync(backup, JSON.stringify(snapshot, null, 2), { flag: 'wx' });
   const files = readdirSync('packages/party/migrations')
-    .filter((file) => /^00[23]-.*\.sql$/.test(file) && file.slice(0, 3) <= through)
+    .filter((file) => /^00[234]-.*\.sql$/.test(file) && file.slice(0, 3) <= through)
     .sort();
   for (const file of files) {
     const { rows } = await client.query('SELECT id FROM party_migrations WHERE id=$1', [file]);

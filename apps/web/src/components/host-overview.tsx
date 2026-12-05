@@ -16,19 +16,9 @@ import { requestApi } from '@/lib/transport';
 import { formatVehicle } from '@/lib/vehicle-display';
 import { HostFamilyEditor, type ManagedFamily } from './host-family-editor';
 import { giftOptions, type GiftDetails } from '../../../../packages/shared/src/party';
-import type { Attendance, Vehicle } from '../../../../packages/shared/src';
+import type { Attendance } from '../../../../packages/shared/src';
 
-type Family = {
-  id?: number;
-  active?: boolean;
-  revision?: number;
-  slug: string;
-  name: string;
-  members: { id?: string; name: string; status: Attendance }[];
-  gifts: string[];
-  giftDetails?: GiftDetails;
-  vehicle?: Vehicle | null;
-};
+type Family = ManagedFamily;
 type Guest = { slug: string; name: string; members: string[] };
 type View = 'families' | 'gifts' | 'parking';
 const statuses: Attendance[] = ['attending', 'declined', 'maybe', 'pending'];
@@ -378,7 +368,10 @@ export function HostOverview({
                           </span>
                         )}
                       </div>
-                      <div className="host-parking-cell" data-empty={!f.vehicle}>
+                      <div
+                        className="host-parking-cell"
+                        data-empty={!f.vehicle && f.reservedParkingNumber == null}
+                      >
                         {f.vehicle ? (
                           <>
                             <span className="host-mobile-label">خودرو</span>
@@ -403,10 +396,13 @@ export function HostOverview({
                               {f.vehicle.brand} · {f.vehicle.color}
                             </small>
                           </>
-                        ) : (
+                        ) : f.reservedParkingNumber == null ? (
                           <span className="host-cell-empty" aria-label="خودرویی ثبت نشده">
                             —
                           </span>
+                        ) : null}
+                        {f.reservedParkingNumber != null && (
+                          <small>پارکینگ رزروشده {fa(f.reservedParkingNumber)}</small>
                         )}
                       </div>
                       <div className="host-row-actions">
@@ -547,6 +543,9 @@ export function HostOverview({
                         <p dir="ltr">
                           {f.vehicle!.brand} · {f.vehicle!.color}
                         </p>
+                        {f.reservedParkingNumber != null && (
+                          <p>پارکینگ رزروشده {fa(f.reservedParkingNumber)}</p>
+                        )}
                       </div>
                       <b dir="ltr" aria-label={`پلاک ${f.vehicle!.plate}`}>
                         {f.vehicle!.plate}

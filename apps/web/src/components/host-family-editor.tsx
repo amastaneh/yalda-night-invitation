@@ -20,6 +20,7 @@ export type ManagedFamily = {
   gifts: string[];
   giftDetails?: GiftDetails;
   vehicle?: Vehicle | null;
+  reservedParkingNumber?: number | null;
 };
 const attendance: Record<Attendance, string> = {
   pending: 'بی‌پاسخ',
@@ -37,6 +38,7 @@ export function HostFamilyEditor({
   onSaved: () => Promise<void>;
 }) {
   const [form, setForm] = useState(structuredClone(family));
+  const [parkingNumber, setParkingNumber] = useState(String(family.reservedParkingNumber ?? ''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
@@ -57,6 +59,7 @@ export function HostFamilyEditor({
             try {
               await requestApi('/api/party', '/host/family', null, {
                 ...form,
+                reservedParkingNumber: parkingNumber ? Number(parkingNumber) : null,
                 gifts: form.gifts.map((kind) => ({
                   kind,
                   detail: form.giftDetails?.[kind as keyof GiftDetails],
@@ -213,9 +216,9 @@ export function HostFamilyEditor({
               />
               پارکینگ نیاز دارند
             </label>
-            {form.vehicle && (
-              <div className="host-edit-pair host-edit-vehicle">
-                {(['brand', 'color', 'plate'] as const).map((field) => (
+            <div className="host-edit-pair host-edit-vehicle">
+              {form.vehicle &&
+                (['brand', 'color', 'plate'] as const).map((field) => (
                   <label key={field}>
                     {{ brand: 'برند و مدل', color: 'رنگ', plate: 'پلاک' }[field]}
                     <input
@@ -230,8 +233,24 @@ export function HostFamilyEditor({
                     />
                   </label>
                 ))}
-              </div>
-            )}
+              <label>
+                شمارهٔ پارکینگ رزروشده
+                <input
+                  inputMode="numeric"
+                  pattern="[0-9]+"
+                  maxLength={10}
+                  dir="ltr"
+                  value={parkingNumber}
+                  onChange={(e) =>
+                    setParkingNumber(
+                      e.target.value.replace(/[۰-۹٠-٩]/g, (digit) =>
+                        String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(digit) % 10),
+                      ),
+                    )
+                  }
+                />
+              </label>
+            </div>
             {family.id && (
               <label className="host-edit-vehicle-toggle">
                 <input
