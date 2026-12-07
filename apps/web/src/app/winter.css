@@ -2537,13 +2537,130 @@
 .party-music.is-playing > button:first-of-type svg {
   animation: music-sway 2s ease-in-out infinite;
 }
+.party-music-trail {
+  position: absolute;
+  left: calc(100% - 2px);
+  top: 50%;
+  width: clamp(220px, 42vw, 480px);
+  height: 64px;
+  transform: translate(-10px, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+  overflow: visible;
+}
+.party-music.is-playing .party-music-trail {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.party-music-wave {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 8px #f5d89a85);
+}
+.party-music-ribbon {
+  stroke-dasharray: 560;
+  stroke-dashoffset: 0;
+}
+.party-music.is-playing .ribbon-a {
+  animation: melody-flow 7.2s ease-in-out infinite;
+}
+.party-music.is-playing .ribbon-b {
+  animation: melody-flow-alt 9.6s ease-in-out infinite;
+}
+.party-music-mote {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1;
+  color: #fae0a8;
+  text-shadow: 0 0 10px #f5d89ab5;
+  opacity: 0;
+}
+.party-music.is-playing .mote-1 {
+  animation: melody-drift 6.4s ease-out infinite;
+}
+.party-music.is-playing .mote-2 {
+  font-size: 11px;
+  animation: melody-drift-low 7.6s ease-out 1.7s infinite;
+}
+.party-music.is-playing .mote-3 {
+  font-size: 13px;
+  animation: melody-drift 7s ease-out 3.4s infinite;
+}
+.party-music.is-playing .mote-4 {
+  font-size: 10px;
+  animation: melody-drift-low 8.2s ease-out 5s infinite;
+}
+@keyframes melody-flow {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px) scaleY(1.2);
+  }
+}
+@keyframes melody-flow-alt {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(1.5px) scaleY(0.92);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translateY(-1.5px) scaleY(1.16);
+  }
+}
+@keyframes melody-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, -50%) scale(0.75);
+  }
+  16% {
+    opacity: 0.9;
+  }
+  68% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(clamp(180px, 34vw, 390px), -28px) scale(1.08);
+  }
+}
+@keyframes melody-drift-low {
+  0% {
+    opacity: 0;
+    transform: translate(6px, -40%) scale(0.7);
+  }
+  18% {
+    opacity: 0.82;
+  }
+  70% {
+    opacity: 0.36;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(clamp(165px, 31vw, 360px), 14px) scale(0.98);
+  }
+}
 @keyframes music-sway {
   50% {
     transform: rotate(-10deg) scale(1.08);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .party-music.is-playing > button:first-of-type svg {
+  .party-music.is-playing > button:first-of-type svg,
+  .party-music.is-playing .ribbon-a,
+  .party-music.is-playing .ribbon-b,
+  .party-music.is-playing .party-music-mote {
     animation: none;
   }
 }

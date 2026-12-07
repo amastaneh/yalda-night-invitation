@@ -29,7 +29,7 @@ export function EveningPalette() {
           <Sparkles size={15} aria-hidden="true" /> رنگ و حال‌وهوای شب
         </span>
         <h2 id="evening-palette-title">رنگی از یلدا، همراه شما.</h2>
-        <p>اگر دوست داشتید، در انتخاب لباس یا حتی یک جزئیات کوچک، از این رنگ‌ها الهام بگیرید.</p>
+        <p>اگر دوست داشتید، در انتخاب لباس از این رنگ‌ها الهام بگیرید.</p>
         <span className="evening-palette-note">
           فقط یک پیشنهاد برای حال‌وهوای این شب؛ هر طور راحتید، زیباست.
         </span>

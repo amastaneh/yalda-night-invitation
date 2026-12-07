@@ -118,6 +118,42 @@ export function PartyMusic() {
       <button type="button" onClick={switchTrack} aria-label="تعویض آهنگ" title="اون یکی آهنگ 🎶">
         <Shuffle size={17} />
       </button>
+      <span className="party-music-trail" aria-hidden="true">
+        <svg className="party-music-wave" viewBox="0 0 480 64" fill="none" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="yalda-melody-a" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stopColor="#fae0a8" stopOpacity="0.9" />
+              <stop offset="35%" stopColor="#e8c37c" stopOpacity="0.58" />
+              <stop offset="72%" stopColor="#d8b26a" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#d8b26a" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="yalda-melody-b" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stopColor="#fff4d8" stopOpacity="0.6" />
+              <stop offset="45%" stopColor="#e5c17d" stopOpacity="0.34" />
+              <stop offset="80%" stopColor="#d8b673" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#d8b673" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            className="party-music-ribbon ribbon-a"
+            d="M 0 32 C 42 14, 88 50, 144 31 C 200 12, 252 48, 312 30 C 368 14, 422 42, 480 32"
+            stroke="url(#yalda-melody-a)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            className="party-music-ribbon ribbon-b"
+            d="M 0 35 C 52 50, 104 16, 162 34 C 220 52, 276 18, 336 35 C 390 48, 436 24, 480 33"
+            stroke="url(#yalda-melody-b)"
+            strokeWidth="1.05"
+            strokeLinecap="round"
+          />
+        </svg>
+        <i className="party-music-mote mote-1">♪</i>
+        <i className="party-music-mote mote-2">✧</i>
+        <i className="party-music-mote mote-3">♫</i>
+        <i className="party-music-mote mote-4">✧</i>
+      </span>
     </aside>
   );
 }
