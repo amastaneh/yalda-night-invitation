@@ -6808,6 +6808,10 @@
 .evening-palette-fabric {
   min-width: 0;
   text-align: center;
+  cursor: pointer;
+  transition:
+    opacity 0.55s ease,
+    filter 0.55s ease;
 }
 .evening-palette-fabric:nth-child(even) {
   padding-top: 24px;
@@ -6817,11 +6821,27 @@
   aspect-ratio: 0.48;
   overflow: hidden;
   background-color: var(--fabric-color);
-  border-radius: 2px;
+  border-radius: 3px;
   box-shadow: 0 12px 22px #10291d14;
   transition:
-    transform 0.6s ease,
-    box-shadow 0.6s ease;
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.65s ease;
+}
+.evening-palette-swatch::after {
+  content: '';
+  position: absolute;
+  inset: -25% -60%;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    #fff3d638 48%,
+    #ffe9bd62 51%,
+    transparent 66%
+  );
+  transform: translateX(-110%);
+  animation: evening-silk-shimmer 8.6s ease-in-out infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+  pointer-events: none;
 }
 .evening-palette-swatch img {
   object-fit: cover;
@@ -6847,6 +6867,9 @@
   height: 1px;
   background: #bca779;
   margin: 13px auto 0;
+  transition:
+    width 0.5s ease,
+    background-color 0.5s ease;
 }
 @keyframes evening-fabric-drift {
   from {
@@ -6856,10 +6879,44 @@
     transform: scale(1.13) translateY(1%);
   }
 }
+@keyframes evening-silk-shimmer {
+  0%,
+  72%,
+  100% {
+    transform: translateX(-110%);
+  }
+  92% {
+    transform: translateX(110%);
+  }
+}
+.evening-palette-fabrics.has-active .evening-palette-fabric:not(.is-active) {
+  opacity: 0.6;
+  filter: saturate(0.84);
+}
+.evening-palette-fabric.is-active .evening-palette-swatch {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow:
+    0 22px 38px -8px color-mix(in srgb, var(--fabric-color) 65%, transparent),
+    0 0 0 1px #f3d79e55;
+}
+.evening-palette-fabric.is-active > i {
+  width: 42px;
+  background: #f2d59b;
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .evening-palette-fabrics:hover .evening-palette-fabric:not(:hover) {
+    opacity: 0.62;
+    filter: saturate(0.85);
+  }
   .evening-palette-fabric:hover .evening-palette-swatch {
-    transform: translateY(-6px);
-    box-shadow: 0 18px 28px #10291d22;
+    transform: translateY(-8px) scale(1.02);
+    box-shadow:
+      0 22px 38px -8px color-mix(in srgb, var(--fabric-color) 65%, transparent),
+      0 0 0 1px #f3d79e55;
+  }
+  .evening-palette-fabric:hover > i {
+    width: 42px;
+    background: #f2d59b;
   }
 }
 @media (max-width: 960px) {
@@ -6870,6 +6927,9 @@
   }
   .evening-palette-copy {
     text-align: center;
+  }
+  .evening-palette-copy .winter-eyebrow {
+    justify-content: center;
   }
   .evening-palette-copy p,
   .evening-palette-note {
@@ -6915,6 +6975,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .evening-palette-swatch,
+  .evening-palette-swatch::after,
   .evening-palette-swatch img {
     animation: none;
     transition: none;

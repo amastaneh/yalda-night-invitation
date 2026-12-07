@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import * as motion from 'motion/react-m';
 import { Sparkles } from 'lucide-react';
@@ -14,6 +14,7 @@ const fabrics = [
 ];
 
 export function EveningPalette() {
+  const [active, setActive] = useState<number | null>(null);
   return (
     <motion.section
       id="evening-palette"
@@ -34,17 +35,22 @@ export function EveningPalette() {
           فقط یک پیشنهاد برای حال‌وهوای این شب؛ هر طور راحتید، زیباست.
         </span>
       </div>
-      <ul className="evening-palette-fabrics" aria-label="رنگ‌های پیشنهادی مهمانی">
+      <ul
+        className={`evening-palette-fabrics ${active !== null ? 'has-active' : ''}`}
+        aria-label="رنگ‌های پیشنهادی مهمانی"
+      >
         {fabrics.map((fabric, index) => (
           <motion.li
             key={fabric.file}
-            className="evening-palette-fabric"
+            className={`evening-palette-fabric ${active === index ? 'is-active' : ''}`}
             style={
               {
                 '--fabric-color': fabric.color,
                 '--fabric-delay': `${index * -2}s`,
+                '--shimmer-delay': `${index * 2.1}s`,
               } as CSSProperties
             }
+            onClick={() => setActive((current) => (current === index ? null : index))}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
