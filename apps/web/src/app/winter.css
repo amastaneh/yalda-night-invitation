@@ -6397,10 +6397,9 @@
 }
 .host-compact .host-table-labels,
 .host-compact .host-family {
-  grid-template-columns: minmax(0, 1.1fr) 44px minmax(0, 1.15fr) minmax(0, 1fr) minmax(
-      0,
-      1.2fr
-    ) 112px;
+  grid-template-columns:
+    minmax(0, 1.1fr) 44px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.2fr)
+    112px;
   gap: 14px;
   padding-inline: 12px;
 }
@@ -6643,4 +6642,164 @@
 /* Three vehicle fields: one full-width identity, then color and plate. */
 .vehicle-fields > label:first-child {
   grid-column: 1 / -1;
+}
+
+/* A small collection of Yalda fabrics, just before the host signature. */
+.evening-palette {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 76px);
+  padding-block: 58px 64px;
+  margin-block: 16px 36px;
+  border-top: 1px solid #bca77950;
+  border-bottom: 1px solid #bca77950;
+}
+.evening-palette-copy .winter-eyebrow {
+  margin-bottom: 14px;
+}
+.evening-palette-copy h2 {
+  font:
+    400 clamp(2rem, 3vw, 2.8rem)/1.5 var(--font-lalezar),
+    sans-serif;
+  margin-bottom: 15px;
+}
+.evening-palette-copy p {
+  max-width: 360px;
+  font-size: 15px;
+  line-height: 2.2;
+}
+.evening-palette-note {
+  display: block;
+  color: var(--muted);
+  max-width: 350px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 2;
+}
+.winter-public-hafez {
+  margin-block: 16px 36px;
+}
+.evening-palette-fabrics {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+.evening-palette-fabric {
+  min-width: 0;
+  text-align: center;
+}
+.evening-palette-fabric:nth-child(even) {
+  padding-top: 24px;
+}
+.evening-palette-swatch {
+  position: relative;
+  aspect-ratio: 0.48;
+  overflow: hidden;
+  background-color: var(--fabric-color);
+  border-radius: 2px;
+  box-shadow: 0 12px 22px #10291d14;
+  transition:
+    transform 0.6s ease,
+    box-shadow 0.6s ease;
+}
+.evening-palette-swatch img {
+  object-fit: cover;
+  animation: evening-fabric-drift 12s ease-in-out infinite alternate;
+  animation-delay: var(--fabric-delay);
+}
+.evening-palette-fabric h3 {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.evening-palette-fabric > span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font:
+    italic 13px/1.5 Georgia,
+    serif;
+}
+.evening-palette-fabric > i {
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: #bca779;
+  margin: 13px auto 0;
+}
+@keyframes evening-fabric-drift {
+  from {
+    transform: scale(1.06) translateY(-1%);
+  }
+  to {
+    transform: scale(1.13) translateY(1%);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .evening-palette-fabric:hover .evening-palette-swatch {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 28px #10291d22;
+  }
+}
+@media (max-width: 960px) {
+  .evening-palette {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-block: 36px 40px;
+  }
+  .evening-palette-copy {
+    text-align: center;
+  }
+  .evening-palette-copy p,
+  .evening-palette-note {
+    margin-inline: auto;
+  }
+  .evening-palette-fabrics {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .evening-palette-swatch {
+    aspect-ratio: 0.58;
+  }
+}
+@media (max-width: 640px) {
+  .evening-palette {
+    margin-block: 8px 24px;
+  }
+  .evening-palette-kicker {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+  .evening-palette-copy p {
+    font-size: 13px;
+  }
+  .evening-palette-note {
+    font-size: 11px;
+  }
+  .evening-palette-fabrics {
+    gap: 10px;
+  }
+  .evening-palette-fabric:nth-child(even) {
+    padding-top: 16px;
+  }
+  .evening-palette-fabric h3 {
+    font-size: 11px;
+    margin-top: 12px;
+  }
+  .evening-palette-fabric > span {
+    font-size: 10px;
+    min-height: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evening-palette-swatch,
+  .evening-palette-swatch img {
+    animation: none;
+    transition: none;
+  }
 }

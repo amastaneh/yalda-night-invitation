@@ -57,11 +57,14 @@ Playback starts with a random track at **20% volume**. Each recording plays once
 Use **Node.js 24** and **pnpm 10.28.0**.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --filter @yalda/web dev
+pnpm install
+pnpm reset
+pnpm dev
 ```
 
 Open `http://127.0.0.1:3000`. To preview a family invitation, use `/invite/<slug>/` with an existing invitation code from the host dashboard. Real families and their codes are stored only in Neon; no guest roster is bundled with the application.
+
+If a previous run is still listening, run `pnpm reset` before `pnpm dev`. Reset stops the processes listening on ports 3000 and 8787, including any other app using either port.
 
 **Local and production use the same PostgreSQL API and persistent records.** Configure `DATABASE_URL` and `HOST_ADMIN_PASSWORD` in `apps/web/.env.local`. For the host’s normal local workflow, use the same production database URL so attendance, gifts and parking match the live site. Automated integration tests explicitly override this with an isolated Neon branch. See the [Neon setup guide](docs/NEON.md).
 

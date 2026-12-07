@@ -23,6 +23,7 @@ import { Button } from './ui/button';
 import { LivingPhoto } from './living-photo';
 import { PartyMusic } from './party-music';
 import { FortuneBook } from './fortune-book';
+import { EveningPalette } from './evening-palette';
 import { playFortuneSound } from '@/lib/party-sound';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { api, basePath, getSession, saveSession, download } from '@/lib/api';
@@ -110,7 +111,26 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
       .then((result) => {
         if (active) {
           setData(result);
-          setFortune(result?.dailyFortune || null);
+          if (result?.dailyFortune) {
+            setFortune(result.dailyFortune);
+          } else if (!result) {
+            try {
+              const saved = localStorage.getItem('yalda-public-fortune');
+              if (saved) {
+                const parsed = JSON.parse(saved) as DailyFortune;
+                if (
+                  parsed?.day === torontoDay() &&
+                  typeof parsed.index === 'number' &&
+                  parsed.index >= 0 &&
+                  parsed.index < fortunes.length
+                ) {
+                  setFortune(parsed);
+                }
+              }
+            } catch {
+              // ignore storage errors
+            }
+          }
         }
       })
       .catch((err) => {
@@ -147,7 +167,20 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
       const [result] = await Promise.all([
         fortune?.day === torontoDay()
           ? Promise.resolve(fortune)
-          : api<DailyFortune>('/guest/fortune', 'guest', {}),
+          : data
+            ? api<DailyFortune>('/guest/fortune', 'guest', {})
+            : Promise.resolve().then(() => {
+                const next: DailyFortune = {
+                  day: torontoDay(),
+                  index: Math.floor(Math.random() * fortunes.length),
+                };
+                try {
+                  localStorage.setItem('yalda-public-fortune', JSON.stringify(next));
+                } catch {
+                  // ignore storage errors
+                }
+                return next;
+              }),
         new Promise<void>((resolve) => window.setTimeout(resolve, revealDuration)),
       ]);
       if (fortuneAttempt.current !== attempt) return;
@@ -245,7 +278,12 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               </Button>
             </>
           )}
-          {!data && <Snowflake size={22} aria-hidden="true" />}
+          {!data && (
+            <>
+              <a href="#hafez">فال امروز</a>
+              <Snowflake size={22} aria-hidden="true" />
+            </>
+          )}
         </nav>
       </motion.header>
       <section className="winter-hero winter-width" id="main-content">
@@ -450,7 +488,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   variant="outline"
                   className="fortune-intention-button"
                   ref={fortuneTrigger}
-                  disabled={drawing || event.status !== 'open'}
+                  disabled={drawing || (event ? event.status !== 'open' : false)}
                   onClick={drawFortune}
                 >
                   <BookOpen size={17} />
@@ -471,6 +509,50 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           </section>
         </>
       )}
+      {!data && (
+        <section className="winter-public-hafez winter-width">
+          <motion.div
+            id="hafez"
+            className="winter-hafez fortune-lounge"
+            {...gentleArrival}
+            transition={{ ...gentleArrival.transition, delay: 0.1 }}
+          >
+            <div className="fortune-lounge-art">
+              <span className="fortune-lounge-orbit" aria-hidden="true" />
+              <span className="fortune-lounge-star star-a" aria-hidden="true">
+                ✦
+              </span>
+              <span className="fortune-lounge-star star-b" aria-hidden="true">
+                ✧
+              </span>
+              <FortuneBook opening={drawing} interactive />
+            </div>
+            <h2>حافظ، برای امروز.</h2>
+            <p className="fortune-lounge-copy">یه نیت توی دلتون کنید؛ باقی‌ش با حافظ.</p>
+            <Button
+              variant="outline"
+              className="fortune-intention-button"
+              ref={fortuneTrigger}
+              disabled={drawing}
+              onClick={drawFortune}
+            >
+              <BookOpen size={17} />
+              {drawing
+                ? 'در حال گشودن دیوان…'
+                : fortune?.day === torontoDay()
+                  ? 'فال امروز را دوباره بخوانید'
+                  : 'نیت کردم؛ فال امروز'}
+            </Button>
+            {fortune?.day === torontoDay() && (
+              <small className="fortune-tomorrow">
+                <Clock size={13} />
+                برای فال بعدی، فردا سر بزنید.
+              </small>
+            )}
+          </motion.div>
+        </section>
+      )}
+      <EveningPalette />
       <footer className="winter-footer winter-width">
         {[
           { username: 'amastaneh', name: 'امیر' },

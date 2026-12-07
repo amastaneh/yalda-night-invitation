@@ -4,7 +4,8 @@
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
-    "dev": "pnpm db:migrate && concurrently -k -n API,WEB \"pnpm --filter @yalda/api dev\" \"pnpm --filter @yalda/web dev\"",
+    "dev": "pnpm --filter @yalda/web dev",
+    "reset": "node scripts/reset-dev.mjs",
     "build": "pnpm --filter @yalda/web build && pnpm --filter @yalda/api build",
     "preview": "pnpm --filter @yalda/web exec next start --hostname 127.0.0.1",
     "deploy:config": "node scripts/production-config.mjs",

@@ -1,0 +1,71 @@
+'use client';
+
+import type { CSSProperties } from 'react';
+import Image from 'next/image';
+import * as motion from 'motion/react-m';
+import { Sparkles } from 'lucide-react';
+import { basePath } from '@/lib/api';
+
+const fabrics = [
+  { name: 'سبز زمردی', english: 'Emerald Green', file: 'emerald-green-satin', color: '#065640' }, 
+  { name: 'قرمز اناری', english: 'Pomegranate Red', file: 'pomegranate-red-brocade', color: '#8c1025', }, 
+  { name: 'طلایی', english: 'Gold', file: 'gold-satin', color: '#b88730' }, 
+  { name: 'شامپاینی', english: 'Champagne', file: 'champagne-brocade', color: '#d8c2a1' }, 
+];
+
+export function EveningPalette() {
+  return (
+    <motion.section
+      id="evening-palette"
+      className="evening-palette winter-width"
+      aria-labelledby="evening-palette-title"
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.8 }}
+    >
+      <div className="evening-palette-copy">
+        <span className="winter-eyebrow">
+          <Sparkles size={15} aria-hidden="true" /> رنگ و حال‌وهوای شب
+        </span>
+        <h2 id="evening-palette-title">رنگی از یلدا، همراه شما.</h2>
+        <p>اگر دوست داشتید، در انتخاب لباس یا حتی یک جزئیات کوچک، از این رنگ‌ها الهام بگیرید.</p>
+        <span className="evening-palette-note">
+          فقط یک پیشنهاد برای حال‌وهوای این شب؛ هر طور راحتید، زیباست.
+        </span>
+      </div>
+      <ul className="evening-palette-fabrics" aria-label="رنگ‌های پیشنهادی مهمانی">
+        {fabrics.map((fabric, index) => (
+          <motion.li
+            key={fabric.file}
+            className="evening-palette-fabric"
+            style={
+              {
+                '--fabric-color': fabric.color,
+                '--fabric-delay': `${index * -2}s`,
+              } as CSSProperties
+            }
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.75, delay: index * 0.12 }}
+          >
+            <div className="evening-palette-swatch">
+              <Image
+                src={`${basePath}/images/fabrics/${fabric.file}.webp`}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 23vw, (max-width: 960px) 20vw, 150px"
+              />
+            </div>
+            <h3>{fabric.name}</h3>
+            <span lang="en" dir="ltr">
+              {fabric.english}
+            </span>
+            <i aria-hidden="true" />
+          </motion.li>
+        ))}
+      </ul>
+    </motion.section>
+  );
+}
