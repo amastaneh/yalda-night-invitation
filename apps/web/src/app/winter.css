@@ -3330,28 +3330,80 @@
   outline-offset: 4px;
 }
 .venue-parking-reservation {
+  grid-column: 1 / -1;
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
-  padding: 10px 16px;
-  border: 1px solid #d8bc7c68;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 13px 20px;
+  border: 0;
   border-radius: 14px;
-  background: #d8bc7c16;
-  color: #f7e5bd;
+  background: var(--primary, #a92c43);
+  box-shadow: 0 8px 25px #a92c4340;
+  color: #fff6e5;
   scroll-margin-block-start: 24px;
 }
+.venue-parking-reservation::after {
+  content: '';
+  position: absolute;
+  inset: -40% -50%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    #ffffff20 47%,
+    #fff2d64a 50%,
+    #ffffff20 53%,
+    transparent 65%
+  );
+  transform: translateX(-115%);
+  animation: parking-ruby-shimmer 9s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes parking-ruby-shimmer {
+  0%,
+  70%,
+  100% {
+    transform: translateX(-115%);
+  }
+  96% {
+    transform: translateX(115%);
+  }
+}
 .venue-parking-reservation dt {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-size: 14px;
   font-weight: 600;
 }
+.venue-parking-reservation dt svg {
+  color: #f6d58e;
+  flex: 0 0 auto;
+}
 .venue-parking-reservation dd {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  font-size: clamp(1.5rem, 5vw, 2rem);
-  font-weight: 700;
+  padding: 4px 16px;
+  border-radius: 10px;
+  background: #fdf0d5;
+  color: var(--primary, #a92c43);
+  font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+  font-weight: 800;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px #24050b45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .venue-parking-reservation::after {
+    animation: none;
+  }
 }
 .venue-route-links .venue-map-button,
 .venue-route-links .venue-parking-button {

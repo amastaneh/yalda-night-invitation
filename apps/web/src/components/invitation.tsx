@@ -364,12 +364,6 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   </span>
                   {event.venue.includes('Sloane') && <small>{event.entrance}</small>}
                 </span>
-                {reservedParkingNumber != null && (
-                  <dl className="venue-parking-reservation" id="reserved-parking">
-                    <dt>شمارهٔ پارکینگ رزروشده</dt>
-                    <dd dir="ltr">{parkingNumberFormat.format(reservedParkingNumber)}</dd>
-                  </dl>
-                )}
                 <nav className="venue-route-links" aria-label="مسیریابی مهمانی">
                   <a
                     className="venue-map-button venue-action"
@@ -425,6 +419,15 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               )}
               {contacts.length > 0 && (
                 <section className="venue-contact-block" aria-label="هماهنگی ورود و پارکینگ">
+                  {reservedParkingNumber != null && (
+                    <dl className="venue-parking-reservation" id="reserved-parking">
+                      <dt>
+                        <SquareParking size={19} aria-hidden="true" />
+                        <span>شمارهٔ پارکینگ رزروشده</span>
+                      </dt>
+                      <dd dir="ltr">{parkingNumberFormat.format(reservedParkingNumber)}</dd>
+                    </dl>
+                  )}
                   <div className="venue-contact-intro">
                     <h3>هماهنگی ورود و پارکینگ</h3>
                     <p>
