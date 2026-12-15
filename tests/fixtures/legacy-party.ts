@@ -8,6 +8,7 @@ import {
   type InvitationData,
 } from '../../packages/shared/src';
 import {
+  fortunes,
   giftOptions,
   giftDetailOptions,
   torontoDay,
@@ -177,7 +178,7 @@ export function applyGuestRequest(
     if (response.fortune?.day === torontoDay()) return { data: response.fortune, changed: false };
     response.fortune = {
       day: torontoDay(),
-      index: (Math.floor(Date.parse(torontoDay()) / 86400000) + Number(family.slug)) % 5,
+      index: (Math.floor(Date.parse(torontoDay()) / 86400000) + Number(family.slug)) % fortunes.length,
     };
   } else throw new PartyError(404, 'این بخش فعال نیست.');
   response.revision++;

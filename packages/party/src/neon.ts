@@ -1,8 +1,10 @@
+import { randomInt } from 'node:crypto';
 import { Pool } from 'pg';
 import { attachDatabasePool } from '@vercel/functions';
 import event from '../../../config/event.json' with { type: 'json' };
 import { vehicleSchema, type EventSettings, type InvitationData } from '../../shared/src';
 import {
+  fortunes,
   giftOptions,
   giftDetailOptions,
   torontoDay,
@@ -230,7 +232,7 @@ export async function databaseGuestRequest(db: SqlConnection, input: PartyInput)
     const day = torontoDay();
     await db.query(
       'INSERT INTO party_daily_fortunes(family_id,day,fortune_index) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',
-      [f.id, day, (Math.floor(Date.parse(day) / 86400000) + Number(f.slug)) % 5],
+      [f.id, day, randomInt(fortunes.length)],
     );
     const { rows } = await db.query(
       'SELECT fortune_index AS index FROM party_daily_fortunes WHERE family_id=$1 AND day=$2',

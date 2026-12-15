@@ -27,6 +27,9 @@ beforeAll(async () => {
   await pg.exec(readFileSync('packages/party/migrations/002-vehicle-identity-prepare.sql', 'utf8'));
   await pg.exec(readFileSync('packages/party/migrations/003-vehicle-identity.sql', 'utf8'));
   await pg.exec(readFileSync('packages/party/migrations/004-reserved-parking-number.sql', 'utf8'));
+  await pg.exec(
+    readFileSync('packages/party/migrations/005-expand-daily-fortune-index.sql', 'utf8'),
+  );
 });
 afterAll(async () => {
   await pg.close();
@@ -143,9 +146,23 @@ describe('Neon relational party storage', () => {
       }),
     ).rejects.toThrow('ثابت');
   });
-  it('keeps fortune daily and archives invitations without deleting their information', async () => {
+  it('keeps fortune daily across the full poem pool and archives invitations without deleting their information', async () => {
     const input = { path: '/api/guest/fortune', method: 'POST', session: roster[0].slug, body: {} };
-    expect(await databaseGuestRequest(db, input)).toEqual(await databaseGuestRequest(db, input));
+    const first = (await databaseGuestRequest(db, input)) as { day: string; index: number };
+    expect(await databaseGuestRequest(db, input)).toEqual(first);
+    expect(first.index).toBeGreaterThanOrEqual(0);
+    expect(first.index).toBeLessThan(60);
+    await db.query(
+      'INSERT INTO party_daily_fortunes(family_id,day,fortune_index) VALUES(2,$1,59)',
+      [first.day],
+    );
+    const second = (await databaseGuestRequest(db, {
+      path: '/api/guest/fortune',
+      method: 'POST',
+      session: roster[1].slug,
+      body: {},
+    })) as { day: string; index: number };
+    expect(second.index).toBe(59);
     const f = (await databaseOverview(db))[0];
     await databaseSaveFamily(db, { ...f, active: false });
     await expect(databaseInvitation(db, roster[0].slug)).rejects.toThrow('معتبر');

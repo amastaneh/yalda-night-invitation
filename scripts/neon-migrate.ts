@@ -31,6 +31,7 @@ try {
     '002-vehicle-identity-prepare.sql',
     '003-vehicle-identity.sql',
     '004-reserved-parking-number.sql',
+    '005-expand-daily-fortune-index.sql',
   ]) {
     await client.query(readFileSync(`packages/party/migrations/${file}`, 'utf8'));
     await client.query('INSERT INTO party_migrations(id) VALUES($1) ON CONFLICT DO NOTHING', [

@@ -92,7 +92,7 @@ function route(input,rows){
     }
     row[4]=(body.selected?mine:mine.filter(kind=>kind!==body.kind)).map(kind=>OPTIONS.find(o=>o.id===kind).label).join('، ');
   }else if(path==='/api/guest/fortune'){
-    if(day(row[5])!==today()){row[5]=today();row[6]=(Math.floor(Date.parse(today())/86400000)+id)%5;}
+    if(day(row[5])!==today()){row[5]=today();row[6]=(Math.floor(Date.parse(today())/86400000)+id)%60;}
     return {row,rowNumber:index+2,data:{day:day(row[5]),index:Number(row[6])}};
   }else if(path==='/api/guest/rsvp'){
     if(Date.parse(EVENT.deadline)<Date.now())problem(409,'مهلت پاسخ پایان یافته است.');
