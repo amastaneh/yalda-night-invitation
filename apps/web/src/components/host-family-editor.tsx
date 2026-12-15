@@ -251,16 +251,6 @@ export function HostFamilyEditor({
                 />
               </label>
             </div>
-            {family.id && (
-              <label className="host-edit-vehicle-toggle">
-                <input
-                  type="checkbox"
-                  checked={form.active !== false}
-                  onChange={(e) => setForm({ ...form, active: e.target.checked })}
-                />
-                دعوت‌نامه فعال باشد
-              </label>
-            )}
             {error && (
               <p className="host-notice" role="alert">
                 {error}

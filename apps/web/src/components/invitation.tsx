@@ -423,7 +423,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                     <dl className="venue-parking-reservation" id="reserved-parking">
                       <dt>
                         <SquareParking size={19} aria-hidden="true" />
-                        <span>شمارهٔ پارکینگ رزروشده</span>
+                        <span>شمارهٔ پارکینگ رزروشده شما</span>
                       </dt>
                       <dd dir="ltr">{parkingNumberFormat.format(reservedParkingNumber)}</dd>
                     </dl>

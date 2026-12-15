@@ -54,8 +54,7 @@ export function HostOverview({
   const [loginRequired, setLoginRequired] = useState(false);
   const [password, setPassword] = useState('');
   const [editing, setEditing] = useState<ManagedFamily | null>(null);
-  const [showInactive, setShowInactive] = useState(false);
-  const families = allFamilies.filter((f) => showInactive || f.active !== false);
+  const families = allFamilies;
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -235,14 +234,6 @@ export function HostOverview({
                 >
                   افزودن خانواده
                 </button>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={showInactive}
-                    onChange={(e) => setShowInactive(e.target.checked)}
-                  />
-                  نمایش دعوت‌نامه‌های غیرفعال
-                </label>
                 <button
                   className="host-button"
                   onClick={async () => {
@@ -325,7 +316,6 @@ export function HostOverview({
                     <article className="host-family" key={f.slug}>
                       <div className="host-identity">
                         <h3>{f.name}</h3>
-                        {f.active === false && <span className="host-response-state">غیرفعال</span>}
                       </div>
                       <span
                         className="host-confirmed-count"
