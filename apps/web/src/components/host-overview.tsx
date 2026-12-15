@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Eye,
   HelpCircle,
   RefreshCw,
   Search,
@@ -441,6 +442,13 @@ export function HostOverview({
                     <article className="host-family" key={f.slug}>
                       <div className="host-identity">
                         <h3>{f.name}</h3>
+                        <span
+                          className="host-visit-count"
+                          aria-label={`${fa(f.visitCount ?? 0)} بازدید`}
+                        >
+                          <Eye size={13} aria-hidden="true" />
+                          <span>{fa(f.visitCount ?? 0)}</span>
+                        </span>
                       </div>
                       <span
                         className="host-confirmed-count"

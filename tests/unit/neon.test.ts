@@ -30,6 +30,7 @@ beforeAll(async () => {
   await pg.exec(
     readFileSync('packages/party/migrations/005-expand-daily-fortune-index.sql', 'utf8'),
   );
+  await pg.exec(readFileSync('packages/party/migrations/006-visit-count.sql', 'utf8'));
 });
 afterAll(async () => {
   await pg.close();
@@ -187,6 +188,39 @@ describe('Neon relational party storage', () => {
     await databaseSaveFamily(db, { ...(await getFamily()), reservedParkingNumber: null });
     expect((await getFamily()).reservedParkingNumber).toBeNull();
     expect((await databaseInvitation(db, String(assigned.slug))).reservedParkingNumber).toBeNull();
+  });
+  it('increments visitCount on each invitation visit/refresh without affecting revision or other families', async () => {
+    const firstSlug = roster[0].slug;
+    const initial = await databaseOverview(db);
+    expect(initial[0].visitCount).toBe(0);
+    expect(initial[1].visitCount).toBe(0);
+    const initialRevision = initial[0].revision;
+
+    await databaseGuestRequest(db, {
+      path: '/api/auth/invite',
+      method: 'POST',
+      body: { family: firstSlug },
+    });
+    await databaseGuestRequest(db, {
+      path: '/api/auth/invite',
+      method: 'POST',
+      body: { family: firstSlug },
+    });
+    // Reloading invitation after RSVP/gift changes should not increment visitCount.
+    await databaseGuestRequest(db, {
+      path: '/api/invitation',
+      method: 'GET',
+      session: firstSlug,
+    });
+
+    const afterVisits = await databaseOverview(db);
+    expect(afterVisits[0].visitCount).toBe(2);
+    expect(afterVisits[0].revision).toBe(initialRevision);
+    expect(afterVisits[1].visitCount).toBe(0);
+
+    // Host edits should preserve visitCount.
+    await databaseSaveFamily(db, { ...afterVisits[0], name: 'خانواده ویرایش‌شده' });
+    expect((await databaseOverview(db))[0].visitCount).toBe(2);
   });
   it('requires a valid private, expiring host session', () => {
     vi.stubEnv('HOST_ADMIN_PASSWORD', 'a-long-private-test-password');

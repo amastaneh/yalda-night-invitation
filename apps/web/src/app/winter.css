@@ -6665,10 +6665,27 @@
 .host-compact .host-mobile-label {
   display: none;
 }
+.host-compact .host-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
 .host-compact .host-identity h3 {
   margin: 0;
   font-size: 15px;
   line-height: 1.8;
+}
+.host-visit-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #687464;
+  white-space: nowrap;
 }
 .host-people {
   display: flex;

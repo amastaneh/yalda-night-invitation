@@ -124,7 +124,17 @@ export function Invitation({
           saveSession('guest', auth.session);
           if (auth.invitation) return auth.invitation;
         }
-        return getSession('guest') ? api<InvitationData>('/invitation') : null;
+        const session = getSession('guest');
+        if (session && /^[0-9]{6}$/.test(session)) {
+          const auth = await api<{ session: string; invitation?: InvitationData }>(
+            '/auth/invite',
+            'guest',
+            { family: session },
+          );
+          saveSession('guest', auth.session);
+          if (auth.invitation) return auth.invitation;
+        }
+        return session ? api<InvitationData>('/invitation') : null;
       })();
     void bootstrap.current
       .then((result) => {

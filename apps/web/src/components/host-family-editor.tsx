@@ -21,6 +21,7 @@ export type ManagedFamily = {
   giftDetails?: GiftDetails;
   vehicle?: Vehicle | null;
   reservedParkingNumber?: number | null;
+  visitCount?: number;
 };
 const attendance: Record<Attendance, string> = {
   pending: 'بی‌پاسخ',

@@ -76,6 +76,7 @@ export async function databaseOverview(db: SqlConnection) {
   const { rows } =
     await db.query(`SELECT f.id, f.slug, f.name, f.active, f.revision, f.rsvp_submitted_at AS "rsvpSubmittedAt",
     f.reserved_parking_number AS "reservedParkingNumber",
+    f.visit_count AS "visitCount",
     (SELECT jsonb_agg(jsonb_build_object('id',m.id::text,'name',m.name,'status',m.status) ORDER BY m.position,m.id) FROM party_members m WHERE m.family_id=f.id) AS members,
     COALESCE((SELECT jsonb_agg(g.gift_id ORDER BY g.gift_id) FROM party_family_gifts g WHERE g.family_id=f.id),'[]') AS gifts,
     COALESCE((SELECT jsonb_object_agg(g.gift_id,g.detail) FROM party_family_gifts g WHERE g.family_id=f.id AND g.detail IS NOT NULL),'{}') AS "giftDetails",
@@ -193,7 +194,10 @@ export async function databaseGuestRequest(db: SqlConnection, input: PartyInput)
   const body = (input.body || {}) as Record<string, unknown>;
   const login = input.path === '/api/auth/invite' && input.method === 'POST';
   const f = await family(db, login ? body.family : input.session);
-  if (login) return { session: f.slug, invitation: await databaseInvitation(db, f.slug) };
+  if (login) {
+    await db.query('UPDATE party_families SET visit_count=visit_count+1 WHERE id=$1', [f.id]);
+    return { session: f.slug, invitation: await databaseInvitation(db, f.slug) };
+  }
   if (input.path === '/api/invitation' && input.method === 'GET')
     return databaseInvitation(db, f.slug);
   if (input.method !== 'POST') throw new PartyError(405, 'روش مجاز نیست.');
