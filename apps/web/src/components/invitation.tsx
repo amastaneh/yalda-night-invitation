@@ -24,6 +24,7 @@ import { LivingPhoto } from './living-photo';
 import { PartyMusic } from './party-music';
 import { FortuneBook } from './fortune-book';
 import { EveningPalette } from './evening-palette';
+import { WifiCard } from './wifi-card';
 import { playFortuneSound } from '@/lib/party-sound';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { api, basePath, getSession, saveSession, download } from '@/lib/api';
@@ -459,6 +460,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   </div>
                 </section>
               )}
+              <WifiCard />
             </motion.div>
           </section>
           {event.features.gifts && <Gifts data={data} reload={reload} />}

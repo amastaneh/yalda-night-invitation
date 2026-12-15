@@ -3514,7 +3514,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.venue-contact-links a {
+.venue-contact-links a,
+.venue-contact-links button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 30px;
   align-items: center;
@@ -3525,6 +3526,8 @@
   color: #263f32;
   background: #eee2c6;
   text-decoration: none;
+  text-align: right;
+  cursor: pointer;
   transition:
     background 0.2s,
     box-shadow 0.2s;
@@ -3562,15 +3565,18 @@
   white-space: nowrap;
   color: #355442;
 }
-.venue-contact-links a:hover {
+.venue-contact-links a:hover,
+.venue-contact-links button:hover {
   background: #f6ecd7;
   box-shadow: 0 4px 18px #0b211d20;
 }
-.venue-contact-links a:focus-visible {
+.venue-contact-links a:focus-visible,
+.venue-contact-links button:focus-visible {
   outline: 2px solid #edce8e;
   outline-offset: 4px;
 }
-.venue-contact-links a:active {
+.venue-contact-links a:active,
+.venue-contact-links button:active {
   background: #e1d3b1;
 }
 @media (max-width: 1279px) {
@@ -3583,7 +3589,8 @@
   .venue-contact-block {
     padding: 20px;
   }
-  .venue-contact-links a {
+  .venue-contact-links a,
+  .venue-contact-links button {
     padding: 11px;
   }
   .venue-contact-links .venue-contact-number {
@@ -3591,9 +3598,61 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .venue-contact-links a {
+  .venue-contact-links a,
+  .venue-contact-links button {
     transition: none;
   }
+}
+
+/* Wi-Fi QR share dialog (cards reuse .venue-contact-block and .venue-contact-links 1:1). */
+.venue-wifi-block .venue-contact-number {
+  font-family: var(--font-vazir), sans-serif;
+  letter-spacing: 0;
+  color: #355442;
+}
+.venue-wifi-block .venue-contact-number span {
+  color: inherit;
+}
+.wifi-qr-dialog {
+  text-align: center;
+  max-width: 340px;
+}
+.wifi-qr-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #f3d79e1c;
+  color: #f3d79e;
+}
+.wifi-qr-frame {
+  display: grid;
+  place-items: center;
+  margin: 18px auto 14px;
+  padding: 16px;
+  border-radius: 26px;
+  background: #fdf5e6;
+  border: 1px solid #e1d0a9;
+  width: fit-content;
+}
+.wifi-qr-frame img {
+  display: block;
+  width: 210px;
+  height: 210px;
+  border-radius: 10px;
+}
+.wifi-qr-password {
+  margin: 0;
+  font-family: var(--font-geist), sans-serif;
+  font-size: 13px;
+  color: #c9d2cc;
+  letter-spacing: 0.3px;
+}
+.wifi-qr-password strong {
+  color: #fdf5e6;
+  font-weight: 600;
 }
 
 /* A quiet, readable host desk, with the same green and gold as the invitation. */
