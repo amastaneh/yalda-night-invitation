@@ -7092,3 +7092,73 @@
     transition: none;
   }
 }
+
+/* Top header language switcher (desktop & mobile) and minimal LTR English typography. */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d6c79e55;
+  background: #ffffff0a;
+  color: #f3e6c8;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.lang-switch[lang='en'] {
+  font-family: var(--font-geist), sans-serif;
+  letter-spacing: 0.2px;
+}
+.lang-switch[lang='fa'] {
+  font-family: var(--font-vazir), sans-serif;
+}
+.lang-switch:hover {
+  background: #ffffff18;
+  border-color: #f3d79e99;
+}
+.lang-switch:focus-visible {
+  outline: 2px solid #edce8e;
+  outline-offset: 2px;
+}
+.winter-page.is-en {
+  font-family: var(--font-geist), sans-serif;
+}
+.winter-page.is-en h1,
+.winter-page.is-en h2,
+.winter-page.is-en .evening-palette-copy h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.winter-page.is-en .venue-contact-links a,
+.winter-page.is-en .venue-contact-links button,
+.winter-page.is-en .venue-contact-links .venue-contact-number {
+  text-align: left;
+}
+.winter-page.is-en .venue-wifi-block .venue-contact-number {
+  font-family: var(--font-geist), sans-serif;
+}
+.winter-page.is-en .venue-route-arrow,
+.winter-page.is-en .calendar-menu svg:last-child {
+  transform: scaleX(-1);
+}
+@media (max-width: 640px) {
+  .winter-header .wordmark {
+    width: auto;
+    justify-content: flex-start;
+  }
+  .winter-header .lang-switch {
+    display: inline-flex;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+    flex: 0 0 auto;
+  }
+}

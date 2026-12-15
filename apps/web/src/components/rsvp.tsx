@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Check, Heart, Plus, CarFront } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import type { Locale } from '@/lib/i18n';
 import { vehicleExamples } from '@/lib/vehicle-display';
 import { rsvpSchema, type InvitationData, type Attendance } from '../../../../packages/shared/src';
 import { Button } from './ui/button';
@@ -19,10 +20,13 @@ export const attendanceLabels: Record<Attendance, string> = {
 export function Rsvp({
   data,
   onSaved,
+  locale = 'fa',
 }: {
   data: InvitationData;
   onSaved: () => Promise<InvitationData>;
+  locale?: Locale;
 }) {
+  const isEn = locale === 'en';
   const [saved, setSaved] = useState(false);
   const [serverError, setServerError] = useState('');
   const [plusName, setPlusName] = useState('');
@@ -65,9 +69,10 @@ export function Rsvp({
   const coming = data.members
     .filter((member) => member.status === 'attending')
     .map((member) => member.name);
-  const guestNames = new Intl.ListFormat('fa', { style: 'long', type: 'conjunction' }).format(
-    coming,
-  );
+  const guestNames = new Intl.ListFormat(isEn ? 'en' : 'fa', {
+    style: 'long',
+    type: 'conjunction',
+  }).format(coming);
   if (saved)
     return (
       <div className="rsvp-card confirmation" role="status" tabIndex={-1}>
@@ -75,25 +80,45 @@ export function Rsvp({
           <Check size={29} strokeWidth={1.8} />
           <span>✦</span>
         </div>
-        <span className="success-label">پاسخ شما ثبت شد</span>
-        <h3>{coming.length ? 'قرارمان، شب یلدا.' : 'پاسختان ثبت شد.'}</h3>
+        <span className="success-label">{isEn ? 'RSVP saved' : 'پاسخ شما ثبت شد'}</span>
+        <h3>
+          {coming.length
+            ? isEn
+              ? 'See you on Yalda Night.'
+              : 'قرارمان، شب یلدا.'
+            : isEn
+              ? 'Your response is saved.'
+              : 'پاسختان ثبت شد.'}
+        </h3>
         <p className="muted">
           {coming.length ? (
             <>
-              منتظر دیدار <strong>{guestNames}</strong> هستیم.
+              {isEn ? (
+                <>
+                  We’re looking forward to seeing <strong>{guestNames}</strong>.
+                </>
+              ) : (
+                <>
+                  منتظر دیدار <strong>{guestNames}</strong> هستیم.
+                </>
+              )}
               <br />
-              <span className="confirmation-welcome">چه خوب که کنار همیم ❤️</span>
+              <span className="confirmation-welcome">
+                {isEn ? 'So glad we’re together ❤️' : 'چه خوب که کنار همیم ❤️'}
+              </span>
             </>
+          ) : isEn ? (
+            'If your plans change, you can edit your response anytime.'
           ) : (
             'اگر برنامه‌تان تغییر کرد، می‌توانید پاسخ را ویرایش کنید.'
           )}
         </p>
         <div className="confirmation-actions">
           <Button asChild>
-            <a href="#details">دیدن جزئیات مهمانی</a>
+            <a href="#details">{isEn ? 'View event details' : 'دیدن جزئیات مهمانی'}</a>
           </Button>
           <Button variant="outline" onClick={() => setSaved(false)}>
-            ویرایش پاسخ
+            {isEn ? 'Edit RSVP' : 'ویرایش پاسخ'}
           </Button>
         </div>
       </div>
@@ -102,12 +127,16 @@ export function Rsvp({
     <div className="rsvp-card">
       {closed && (
         <div className="notice" role="status">
-          مهلت پاسخ‌گویی به پایان رسیده یا رویداد بسته است. برای تغییر با میزبان تماس بگیرید.
+          {isEn
+            ? 'RSVPs are closed. Please contact the hosts for any changes.'
+            : 'مهلت پاسخ‌گویی به پایان رسیده یا رویداد بسته است. برای تغییر با میزبان تماس بگیرید.'}
         </div>
       )}
       <form onSubmit={form.handleSubmit(submit)} noValidate>
         <fieldset disabled={closed || form.formState.isSubmitting}>
-          <legend className="sr-only">وضعیت حضور اعضای خانواده</legend>
+          <legend className="sr-only">
+            {isEn ? 'Family member attendance' : 'وضعیت حضور اعضای خانواده'}
+          </legend>
           <div className="attendance-places">
             {data.members.map((member, index) => (
               <fieldset
@@ -123,9 +152,17 @@ export function Rsvp({
                 <div className="attendance-answers">
                   {(
                     [
-                      { value: 'attending', label: 'می‌آیم', icon: '♡' },
-                      { value: 'maybe', label: 'هنوز معلوم نیست', icon: '…' },
-                      { value: 'declined', label: 'این بار نمی‌رسم', icon: '☾' },
+                      { value: 'attending', label: isEn ? 'Going' : 'می‌آیم', icon: '♡' },
+                      {
+                        value: 'maybe',
+                        label: isEn ? 'Not sure yet' : 'هنوز معلوم نیست',
+                        icon: '…',
+                      },
+                      {
+                        value: 'declined',
+                        label: isEn ? 'Can’t make it' : 'این بار نمی‌رسم',
+                        icon: '☾',
+                      },
                     ] as const
                   ).map((answer) => (
                     <label
@@ -159,12 +196,18 @@ export function Rsvp({
                   <CarFront size={24} />
                 </span>
                 <span className="parking-choice-copy">
-                  <strong>پارکینگ لازم داریم</strong>
-                  <small>با ماشین میایید؟ برای جای پارک هماهنگ می‌کنیم.</small>
+                  <strong>{isEn ? 'We need parking' : 'پارکینگ لازم داریم'}</strong>
+                  <small>
+                    {isEn
+                      ? 'Driving over? We’ll arrange a parking spot for you.'
+                      : 'با ماشین میایید؟ برای جای پارک هماهنگ می‌کنیم.'}
+                  </small>
                 </span>
                 <input
                   type="checkbox"
-                  aria-label="با خودرو می‌آییم و پارکینگ نیاز داریم"
+                  aria-label={
+                    isEn ? 'Driving and need parking' : 'با خودرو می‌آییم و پارکینگ نیاز داریم'
+                  }
                   checked={vehicle != null}
                   onChange={(e) =>
                     form.setValue(
@@ -178,26 +221,28 @@ export function Rsvp({
               {vehicle != null && (
                 <>
                   <p className="parking-details-note">
-                    مشخصات ماشین رو بنویسید تا قبل از رسیدنتون آماده باشیم.
+                    {isEn
+                      ? 'Share your vehicle details so we can register your spot before you arrive.'
+                      : 'مشخصات ماشین رو بنویسید تا قبل از رسیدنتون آماده باشیم.'}
                   </p>
                   <div className="vehicle-fields">
                     {(
                       [
                         {
                           key: 'brand',
-                          label: 'برند و مدل خودرو',
+                          label: isEn ? 'Make & model' : 'برند و مدل خودرو',
                           placeholder: vehicleExamples.brand,
                           max: 161,
                         },
                         {
                           key: 'color',
-                          label: 'رنگ خودرو',
+                          label: isEn ? 'Color' : 'رنگ خودرو',
                           placeholder: vehicleExamples.color,
                           max: 40,
                         },
                         {
                           key: 'plate',
-                          label: 'شمارهٔ پلاک',
+                          label: isEn ? 'License plate' : 'شمارهٔ پلاک',
                           placeholder: vehicleExamples.plate,
                           max: 20,
                         },
@@ -232,7 +277,7 @@ export function Rsvp({
           )}
           {Object.keys(form.formState.errors).length > 0 && (
             <p className="error-text" role="alert">
-              اطلاعات واردشده را بررسی کنید.
+              {isEn ? 'Please check the details you entered.' : 'اطلاعات واردشده را بررسی کنید.'}
             </p>
           )}
           {serverError && (
@@ -257,7 +302,7 @@ export function Rsvp({
                   }
                 }}
               >
-                تازه‌سازی پاسخ
+                {isEn ? 'Refresh RSVP' : 'تازه‌سازی پاسخ'}
               </Button>
             </div>
           )}
@@ -266,13 +311,23 @@ export function Rsvp({
             className="submit-rsvp"
             disabled={form.formState.isSubmitting || !hasAnswer}
           >
-            {form.formState.isSubmitting ? 'در حال ثبت…' : 'ثبت پاسخ دعوت'}
+            {form.formState.isSubmitting
+              ? isEn
+                ? 'Saving…'
+                : 'در حال ثبت…'
+              : isEn
+                ? 'Save RSVP'
+                : 'ثبت پاسخ دعوت'}
             <Heart size={18} />
           </Button>
           <p className="privacy-note">
             {hasAnswer
-              ? 'بعداً هم می‌تونید پاسخ رو تغییر بدید.'
-              : 'برای هر اسم، یکی از گزینه‌های بالا رو بزنید.'}
+              ? isEn
+                ? 'You can update your response anytime later.'
+                : 'بعداً هم می‌تونید پاسخ رو تغییر بدید.'
+              : isEn
+                ? 'Choose an option above for each guest.'
+                : 'برای هر اسم، یکی از گزینه‌های بالا رو بزنید.'}
           </p>
         </fieldset>
       </form>
@@ -292,7 +347,11 @@ export function Rsvp({
                 members: next.members.map((m) => ({ id: m.id, status: m.status })),
               });
               setPlusName('');
-              toast.success('همراه اضافه شد. وضعیت حضورش را انتخاب کنید.');
+              toast.success(
+                isEn
+                  ? 'Guest added. Select their attendance above.'
+                  : 'همراه اضافه شد. وضعیت حضورش را انتخاب کنید.',
+              );
             } catch (err) {
               toast.error((err as Error).message);
             } finally {
@@ -300,13 +359,15 @@ export function Rsvp({
             }
           }}
         >
-          <label htmlFor="plus-name">دوست دارید یک همراه بیاورید؟</label>
+          <label htmlFor="plus-name">
+            {isEn ? 'Would you like to bring a plus-one?' : 'دوست دارید یک همراه بیاورید؟'}
+          </label>
           <div className="inline-form">
             <input
               id="plus-name"
               value={plusName}
               onChange={(e) => setPlusName(e.target.value)}
-              placeholder="نام همراه"
+              placeholder={isEn ? 'Guest name' : 'نام همراه'}
               required
               maxLength={100}
             />
@@ -314,7 +375,7 @@ export function Rsvp({
               size="icon"
               variant="outline"
               type="submit"
-              aria-label="افزودن همراه"
+              aria-label={isEn ? 'Add guest' : 'افزودن همراه'}
               disabled={adding}
             >
               <Plus size={18} />

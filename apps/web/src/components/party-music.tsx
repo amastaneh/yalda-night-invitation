@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Shuffle, Volume2, VolumeX } from 'lucide-react';
 import { basePath } from '@/lib/api';
 import { mutePartyEffects } from '@/lib/party-sound';
+import type { Locale } from '@/lib/i18n';
 
 const tracks = [
   { title: 'خونهٔ ما', artist: 'مرجان فرساد', file: 'khooneye-ma.mp3' },
@@ -24,7 +25,8 @@ function shuffledTracks(previous?: number) {
   return order;
 }
 
-export function PartyMusic() {
+export function PartyMusic({ locale = 'fa' }: { locale?: Locale }) {
+  const isEn = locale === 'en';
   const audio = useRef<HTMLAudioElement>(null);
   const wantsMusic = useRef(true);
   const currentTrack = useRef(0);
@@ -87,7 +89,10 @@ export function PartyMusic() {
   }
 
   return (
-    <aside className={`party-music ${playing ? 'is-playing' : ''}`} aria-label="موسیقی مهمانی">
+    <aside
+      className={`party-music ${playing ? 'is-playing' : ''}`}
+      aria-label={isEn ? 'Party music' : 'موسیقی مهمانی'}
+    >
       <audio
         ref={audio}
         preload="none"
@@ -106,16 +111,27 @@ export function PartyMusic() {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? 'قطع موسیقی' : 'پخش موسیقی'}
-        title={playing ? 'قطع موسیقی' : 'پخش موسیقی'}
+        aria-label={
+          playing ? (isEn ? 'Pause music' : 'قطع موسیقی') : isEn ? 'Play music' : 'پخش موسیقی'
+        }
+        title={playing ? (isEn ? 'Pause music' : 'قطع موسیقی') : isEn ? 'Play music' : 'پخش موسیقی'}
       >
         {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
       </button>
       <span className="sr-only" aria-live="polite">
         {tracks[track].title}، {tracks[track].artist}
-        {failed ? '؛ برای تلاش دوباره، پخش را بزنید' : ''}
+        {failed
+          ? isEn
+            ? '; tap play to try again'
+            : '؛ برای تلاش دوباره، پخش را بزنید'
+          : ''}
       </span>
-      <button type="button" onClick={switchTrack} aria-label="تعویض آهنگ" title="اون یکی آهنگ 🎶">
+      <button
+        type="button"
+        onClick={switchTrack}
+        aria-label={isEn ? 'Next track' : 'تعویض آهنگ'}
+        title={isEn ? 'Another song 🎶' : 'اون یکی آهنگ 🎶'}
+      >
         <Shuffle size={17} />
       </button>
       <span className="party-music-trail" aria-hidden="true">

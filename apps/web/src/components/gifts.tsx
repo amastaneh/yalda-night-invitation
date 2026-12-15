@@ -5,6 +5,12 @@ import * as motion from 'motion/react-m';
 import { Check, Plus, ArrowUpLeft, Gift, X, Copy, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, basePath } from '@/lib/api';
+import {
+  translateGiftDetail,
+  translateGiftNote,
+  translateGiftTitle,
+  type Locale,
+} from '@/lib/i18n';
 import { playCardSound } from '@/lib/party-sound';
 import { type InvitationData } from '../../../../packages/shared/src';
 import {
@@ -20,10 +26,13 @@ import { PomegranateBowl } from './pomegranate-bowl';
 export function Gifts({
   data,
   reload,
+  locale = 'fa',
 }: {
   data: InvitationData;
   reload: () => Promise<InvitationData>;
+  locale?: Locale;
 }) {
+  const isEn = locale === 'en';
   const [pending, setPending] = useState<GiftKind | null>(null);
   const [opened, setOpened] = useState<Partial<Record<GiftKind, boolean>>>({});
   const cardGrid = useRef<HTMLDivElement>(null);
@@ -83,10 +92,16 @@ export function Gifts({
       playCardSound(selected);
       toast.success(
         !selected
-          ? 'انتخاب آزاد شد.'
+          ? isEn
+            ? 'Selection released.'
+            : 'انتخاب آزاد شد.'
           : wasMine
-            ? 'نوع پذیرایی ثبت شد.'
-            : 'به نام خانوادهٔ شما رزرو شد.',
+            ? isEn
+              ? 'Selection updated.'
+              : 'نوع پذیرایی ثبت شد.'
+            : isEn
+              ? 'Reserved for your family.'
+              : 'به نام خانوادهٔ شما رزرو شد.',
       );
     } catch (err) {
       toast.error((err as Error).message);
@@ -100,13 +115,23 @@ export function Gifts({
       <div className="winter-section-heading">
         <div>
           <span className="winter-eyebrow">
-            <Gift size={15} /> برای سفرهٔ یلدا
+            <Gift size={15} /> {isEn ? 'For the Yalda table' : 'برای سفرهٔ یلدا'}
           </span>
-          <h2>لطفاً کادو نیارید</h2>
+          <h2>{isEn ? 'Please, no gifts' : 'لطفاً کادو نیارید'}</h2>
           <p className="muted gift-intro-note">
-            حضورتون از هزار هدیه بهتره، با خودتون کلی لبخند و شادی بیارید که لازم داریم.
-            <br />
-            اگه اصرار دارید، یکی از این‌ها عالیه و دوتا واقعاً کافیه 😄 دوستتون داریم ❤️
+            {isEn ? (
+              <>
+                Your presence means more than a thousand gifts — just bring your warmest smiles.
+                <br />
+                If you insist, one of these is wonderful and two is plenty 😄 We love you ❤️
+              </>
+            ) : (
+              <>
+                حضورتون از هزار هدیه بهتره، با خودتون کلی لبخند و شادی بیارید که لازم داریم.
+                <br />
+                اگه اصرار دارید، یکی از این‌ها عالیه و دوتا واقعاً کافیه 😄 دوستتون داریم ❤️
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -119,8 +144,17 @@ export function Gifts({
           const locked = mine && !editing[option.id];
           const currentDetail =
             mine && !editing[option.id] ? state?.detail : draftDetails[detailKind] || state?.detail;
-          const selectionLabel =
-            option.id === 'pomegranate'
+          const title = translateGiftTitle(option.id, option.title, locale);
+          const note = translateGiftNote(option.id, option.note, locale);
+          const selectionLabel = isEn
+            ? option.id === 'pomegranate'
+              ? `1 dish of ${translateGiftDetail('pomegranate', state?.detail || giftDetailOptions.pomegranate[0], locale)}`
+              : option.id === 'pastry'
+                ? `1 box of ${translateGiftDetail('pastry', state?.detail || giftDetailOptions.pastry[0], locale)}`
+                : option.id === 'gift-card'
+                  ? 'Amazon Canada digital gift card ($25 CAD)'
+                  : '1 Lion & Sun pin'
+            : option.id === 'pomegranate'
               ? `یک ظرف ${state?.detail || giftDetailOptions.pomegranate[0]}`
               : option.id === 'pastry'
                 ? `یک بسته ${state?.detail || giftDetailOptions.pastry[0]}`
@@ -257,16 +291,20 @@ export function Gifts({
                         )}
                       </Fragment>
                     </motion.div>
-                    <h3>{option.title}</h3>
+                    <h3>{title}</h3>
                     {mine && (
                       <div className="gift-selection-summary" role="status">
                         <strong>{selectionLabel}</strong>
-                        <span className="gift-thank-you">سفره با شما قشنگ‌تره ❤️</span>
+                        <span className="gift-thank-you">
+                          {isEn ? 'The table is brighter with you ❤️' : 'سفره با شما قشنگ‌تره ❤️'}
+                        </span>
                       </div>
                     )}
                     {full && (
                       <p className="gift-front-reserved" role="status">
-                        با مهر یکی از عزیزان رزرو شده ❤️
+                        {isEn
+                          ? 'Kindly reserved by another guest ❤️'
+                          : 'با مهر یکی از عزیزان رزرو شده ❤️'}
                       </p>
                     )}
 
@@ -274,7 +312,7 @@ export function Gifts({
                       <button
                         type="button"
                         className="gift-front-edit"
-                        aria-label={`تغییر نظر دربارهٔ ${option.title}`}
+                        aria-label={isEn ? `Change ${title}` : `تغییر نظر دربارهٔ ${title}`}
                         disabled={pending !== null || data.event.status !== 'open'}
                         onClick={() => {
                           playCardSound();
@@ -286,20 +324,20 @@ export function Gifts({
                           setOpened((previous) => ({ ...previous, [option.id]: true }));
                         }}
                       >
-                        تغییر نظر
+                        {isEn ? 'Change' : 'تغییر نظر'}
                       </button>
                     )}
                     <button
                       type="button"
                       className="gift-turn-trigger"
-                      aria-label={`برگرداندن کارت ${option.title}`}
+                      aria-label={isEn ? `Flip ${title} card` : `برگرداندن کارت ${title}`}
                       aria-expanded={!!opened[option.id]}
                       aria-controls={`gift-back-${option.id}`}
                       disabled={pending !== null}
                       onClick={() => flipCard(option.id, true)}
                     >
                       <span>
-                        <RotateCcw size={15} /> کارت رو برگردونید
+                        <RotateCcw size={15} /> {isEn ? 'Flip the card' : 'کارت رو برگردونید'}
                       </span>
                     </button>
                   </div>
@@ -312,15 +350,19 @@ export function Gifts({
                     onClick={(event) => handleFaceClick(event, option.id, false)}
                   >
                     <div className="gift-back-heading">
-                      <h3>{option.title}</h3>
+                      <h3>{title}</h3>
                     </div>
-                    <p className="gift-back-note">{option.note}</p>
+                    <p className="gift-back-note">{note}</p>
                     {mine && (
-                      <span className="gift-availability is-mine">این یکی با شماست ❤️</span>
+                      <span className="gift-availability is-mine">
+                        {isEn ? 'This one is yours ❤️' : 'این یکی با شماست ❤️'}
+                      </span>
                     )}
                     {full && (
                       <p className="gift-back-reserved" role="status">
-                        این مورد با مهر یکی از عزیزان رزرو شده و ظرفیتش تکمیل است ❤️
+                        {isEn
+                          ? 'Kindly reserved by another guest and now full ❤️'
+                          : 'این مورد با مهر یکی از عزیزان رزرو شده و ظرفیتش تکمیل است ❤️'}
                       </p>
                     )}
                     {locked && option.id !== 'gift-card' && (
@@ -332,7 +374,13 @@ export function Gifts({
                     {detailOptions && !locked && !full && (
                       <fieldset className="gift-detail-picker" disabled={disabled}>
                         <legend>
-                          {option.id === 'pomegranate' ? 'نوع دسر انار' : 'پیشنهادهای شیرینی'}
+                          {option.id === 'pomegranate'
+                            ? isEn
+                              ? 'Pomegranate style'
+                              : 'نوع دسر انار'
+                            : isEn
+                              ? 'Pastry suggestions'
+                              : 'پیشنهادهای شیرینی'}
                         </legend>
                         <div>
                           {detailOptions.map((detail, detailIndex) => (
@@ -352,9 +400,9 @@ export function Gifts({
                                     }));
                                   }}
                                 />
-                                <span>{detail}</span>
+                                <span>{translateGiftDetail(option.id, detail, locale)}</span>
                                 {option.id === 'pomegranate' && detailIndex === 0 && (
-                                  <small>پیشنهاد اصلی</small>
+                                  <small>{isEn ? 'Top pick' : 'پیشنهاد اصلی'}</small>
                                 )}
                               </label>
                               {((option.id === 'pomegranate' && detailIndex === 0) ||
@@ -370,31 +418,42 @@ export function Gifts({
                       <div className="birthday-gift-details">
                         {!mine && (
                           <>
-                            <span className="birthday-gift-label">هدیهٔ گروهی تولد</span>
+                            <span className="birthday-gift-label">
+                              {isEn ? 'Group birthday gift' : 'هدیهٔ گروهی تولد'}
+                            </span>
                             <p className="birthday-gift-purpose">
-                              همراهی در خرید گروهی پلی‌استیشن و بازی جی‌تی‌ای
+                              {isEn
+                                ? 'Chipping in together for a PlayStation & GTA'
+                                : 'همراهی در خرید گروهی پلی‌استیشن و بازی جی‌تی‌ای'}
                             </p>
                           </>
                         )}
                         {mine && (
-                          <section className="gift-send-guide" aria-label="راهنمای ارسال کارت هدیه">
-                            <h4>راهنمای ارسال کارت هدیه</h4>
+                          <section
+                            className="gift-send-guide"
+                            aria-label={isEn ? 'How to send the gift card' : 'راهنمای ارسال کارت هدیه'}
+                          >
+                            <h4>{isEn ? 'How to send the gift card' : 'راهنمای ارسال کارت هدیه'}</h4>
                             <p>
-                              در آمازون کانادا، کارت هدیهٔ دیجیتال با مبلغ ۲۵ دلار کانادا و ارسال
-                              ایمیلی را انتخاب کنید. اعتبار کارت‌ها در این حساب آمازون جمع می‌شود تا
-                              هدیه را براش بخرم 😄
+                              {isEn
+                                ? 'On Amazon Canada, choose a $25 CAD digital eGift card delivered by email. The balance goes into this Amazon account so I can get the gift for him 😄'
+                                : 'در آمازون کانادا، کارت هدیهٔ دیجیتال با مبلغ ۲۵ دلار کانادا و ارسال ایمیلی را انتخاب کنید. اعتبار کارت‌ها در این حساب آمازون جمع می‌شود تا هدیه را براش بخرم 😄'}
                             </p>
-                            <p>ایمیل دریافت هدیه:</p>
+                            <p>{isEn ? 'Recipient email:' : 'ایمیل دریافت هدیه:'}</p>
                             <button
                               className="gift-email-copy"
-                              aria-label="کپی ایمیل دریافت هدیه"
+                              aria-label={isEn ? 'Copy recipient email' : 'کپی ایمیل دریافت هدیه'}
                               onClick={async () => {
                                 try {
                                   await navigator.clipboard.writeText(birthdayGift.email);
                                   setEmailCopied(true);
                                   setTimeout(() => setEmailCopied(false), 1800);
                                 } catch {
-                                  toast.error('ایمیل را انتخاب و کپی کنید.');
+                                  toast.error(
+                                    isEn
+                                      ? 'Please select and copy the email.'
+                                      : 'ایمیل را انتخاب و کپی کنید.',
+                                  );
                                 }
                               }}
                             >
@@ -407,7 +466,8 @@ export function Gifts({
                               target="_blank"
                               rel="noreferrer"
                             >
-                              خرید از آمازون کانادا <ArrowUpLeft size={14} />
+                              {isEn ? 'Buy on Amazon Canada' : 'خرید از آمازون کانادا'}{' '}
+                              <ArrowUpLeft size={14} />
                             </a>
                           </section>
                         )}
@@ -418,21 +478,37 @@ export function Gifts({
                         variant="outline"
                         disabled={disabled || (!!detailOptions && !currentDetail)}
                         onClick={() => void choose(option.id, true, currentDetail)}
-                        aria-label={mine ? `ثبت تغییرات ${option.title}` : `انتخاب ${option.title}`}
+                        aria-label={
+                          mine
+                            ? isEn
+                              ? `Save changes for ${title}`
+                              : `ثبت تغییرات ${title}`
+                            : isEn
+                              ? `Choose ${title}`
+                              : `انتخاب ${title}`
+                        }
                       >
                         <span>
                           {pending === option.id
-                            ? 'در حال ثبت…'
+                            ? isEn
+                              ? 'Saving…'
+                              : 'در حال ثبت…'
                             : mine
-                              ? 'ثبت تغییرات'
-                              : 'این یکی با ما'}
+                              ? isEn
+                                ? 'Save changes'
+                                : 'ثبت تغییرات'
+                              : isEn
+                                ? 'Count us in'
+                                : 'این یکی با ما'}
                         </span>
                         {mine ? <Check size={17} /> : <Plus size={17} />}
                       </Button>
                     )}
                     {limitReached && (
                       <p className="gift-back-reserved" role="status">
-                        دوتا هدیه انتخاب کردید، کافیه عزیزم ❤️
+                        {isEn
+                          ? 'You’ve already picked two — that’s plenty, thank you ❤️'
+                          : 'دوتا هدیه انتخاب کردید، کافیه عزیزم ❤️'}
                       </p>
                     )}
                     {mine && editing[option.id] && (
@@ -446,16 +522,16 @@ export function Gifts({
                             setOpened((previous) => ({ ...previous, [option.id]: false }));
                           }}
                         >
-                          حفظ انتخاب قبلی
+                          {isEn ? 'Keep previous choice' : 'حفظ انتخاب قبلی'}
                         </button>
                         <button
                           className="gift-release"
-                          aria-label={`لغو انتخاب ${option.title}`}
+                          aria-label={isEn ? `Cancel ${title}` : `لغو انتخاب ${title}`}
                           onClick={() => choose(option.id, false)}
                           disabled={pending !== null || data.event.status !== 'open'}
                         >
                           <X size={12} />
-                          لغو انتخاب
+                          {isEn ? 'Cancel choice' : 'لغو انتخاب'}
                         </button>
                       </div>
                     )}
@@ -466,18 +542,19 @@ export function Gifts({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        خرید پین شیر و خورشید <ArrowUpLeft size={12} />
+                        {isEn ? 'Buy Lion & Sun pin' : 'خرید پین شیر و خورشید'}{' '}
+                        <ArrowUpLeft size={12} />
                       </a>
                     )}
                     <button
                       type="button"
                       className="gift-turn-back"
-                      aria-label={`برگشت به روی کارت ${option.title}`}
+                      aria-label={isEn ? `Flip ${title} back` : `برگشت به روی کارت ${title}`}
                       disabled={pending !== null}
                       onClick={() => flipCard(option.id, false)}
                     >
                       <RotateCcw size={15} />
-                      <span>کارت رو برگردونید</span>
+                      <span>{isEn ? 'Flip back' : 'کارت رو برگردونید'}</span>
                     </button>
                   </div>
                 </div>

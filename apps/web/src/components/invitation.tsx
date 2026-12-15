@@ -28,6 +28,7 @@ import { WifiCard } from './wifi-card';
 import { playFortuneSound } from '@/lib/party-sound';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
 import { api, basePath, getSession, saveSession, download } from '@/lib/api';
+import { formatCount, type Locale } from '@/lib/i18n';
 import {
   timeLabel,
   calendarICS,
@@ -56,8 +57,25 @@ const introItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.9 } },
 };
 
-export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
+export function Invitation({
+  invitationSlug,
+  locale = 'fa',
+}: {
+  invitationSlug?: string;
+  locale?: Locale;
+}) {
+  const isEn = locale === 'en';
   const [data, setData] = useState<InvitationData | null>(null);
+  useEffect(() => {
+    const prevDir = document.documentElement.dir;
+    const prevLang = document.documentElement.lang;
+    document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+    document.documentElement.lang = locale;
+    return () => {
+      document.documentElement.dir = prevDir || 'rtl';
+      document.documentElement.lang = prevLang || 'fa';
+    };
+  }, [isEn, locale]);
   const [loading, setLoading] = useState(true);
   const [photoReady, setPhotoReady] = useState(false);
   const [introViewed, setIntroViewed] = useState(false);
@@ -219,12 +237,21 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
     .filter(Boolean)
     .map((phone, i) => ({
       phone: phone.replace(/[^+0-9]/g, ''),
-      name: event?.host.split(' و ')[i] || 'میزبان',
+      name: isEn
+        ? ['Faye', 'Amir'][i] || 'Host'
+        : event?.host.split(' و ')[i] || 'میزبان',
     }));
   const poem = fortune ? fortunes[fortune.index] : null;
+  const langSwitchHref = invitationSlug
+    ? `${basePath}/invite/${invitationSlug}/${isEn ? 'fa' : 'en'}/`
+    : null;
   return (
-    <main className="invitation light winter-page">
-      {!loading && photoReady && <PartyMusic />}
+    <main
+      className={`invitation light winter-page ${isEn ? 'is-en' : ''}`}
+      dir={isEn ? 'ltr' : 'rtl'}
+      lang={locale}
+    >
+      {!loading && photoReady && <PartyMusic locale={locale} />}
       {(loading || !photoReady) && (
         <div className="invitation-loading" role="status" aria-live="polite">
           <span className="loading-seal" aria-hidden="true">
@@ -232,9 +259,15 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           </span>
           <span className="loading-orbit" aria-hidden="true" />
           <strong>
-            {loading ? 'در حال باز کردن دعوت‌نامهٔ شما…' : 'در حال نمایش تصویر مهمانی…'}
+            {loading
+              ? isEn
+                ? 'Opening your invitation…'
+                : 'در حال باز کردن دعوت‌نامهٔ شما…'
+              : isEn
+                ? 'Preparing the evening scene…'
+                : 'در حال نمایش تصویر مهمانی…'}
           </strong>
-          <small>چند لحظه همراه ما باشید.</small>
+          <small>{isEn ? 'Just a moment with us.' : 'چند لحظه همراه ما باشید.'}</small>
         </div>
       )}
       <div className="winter-atmosphere" aria-hidden="true">
@@ -250,7 +283,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
         ))}
       </div>
       <a href="#main-content" className="skip-link">
-        رفتن به محتوای اصلی
+        {isEn ? 'Skip to main content' : 'رفتن به محتوای اصلی'}
       </a>
       <motion.header
         className="winter-header winter-width"
@@ -262,30 +295,52 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           <span className="winter-seal" aria-hidden="true">
             ✺
           </span>{' '}
-          دورهمی یلدا{' '}
+          {isEn ? 'Yalda Night' : 'دورهمی یلدا'}{' '}
           <span className="winter-latin" lang="en">
             A WINTER GATHERING
           </span>
         </a>
-        <nav aria-label="فهرست اصلی">
+        <nav aria-label={isEn ? 'Main navigation' : 'فهرست اصلی'}>
           {data && (
             <>
-              <a href="#gifts">سفرهٔ یلدا</a>
-              <a href="#hafez">فال امروز</a>
+              <a href="#gifts">{isEn ? 'Yalda Table' : 'سفرهٔ یلدا'}</a>
+              <a href="#hafez">{isEn ? 'Daily Hafez' : 'فال امروز'}</a>
               <Button asChild size="sm" variant="outline">
-                <a href="#rsvp">
-                  دعوت شما <ArrowDown size={14} />
-                </a>
+                {(() => {
+                  const hasRsvp = data.members.some((m) => m.status !== 'pending');
+                  return (
+                    <a href={hasRsvp ? '#details' : '#rsvp'}>
+                      {hasRsvp
+                        ? isEn
+                          ? 'Event Details'
+                          : 'جزئیات مهمانی'
+                        : isEn
+                          ? 'RSVP'
+                          : 'دعوت شما'}{' '}
+                      <ArrowDown size={14} />
+                    </a>
+                  );
+                })()}
               </Button>
             </>
           )}
           {!data && (
             <>
-              <a href="#hafez">فال امروز</a>
+              <a href="#hafez">{isEn ? 'Daily Hafez' : 'فال امروز'}</a>
               <Snowflake size={22} aria-hidden="true" />
             </>
           )}
         </nav>
+        {langSwitchHref && (
+          <a
+            className="lang-switch"
+            href={langSwitchHref}
+            lang={isEn ? 'fa' : 'en'}
+            dir={isEn ? 'rtl' : 'ltr'}
+          >
+            {isEn ? 'فارسی' : 'English'}
+          </a>
+        )}
       </motion.header>
       <section className="winter-hero winter-width" id="main-content">
         <motion.div
@@ -299,33 +354,51 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
         >
           {data && (
             <motion.p className="winter-greeting" variants={introItem}>
-              {householdTitle(data.household.name, data.members.length)}، شما دعوتید.
+              {isEn
+                ? `${data.household.name}, you’re invited.`
+                : `${householdTitle(data.household.name, data.members.length)}، شما دعوتید.`}
             </motion.p>
           )}
           <motion.h1
             className={photoReady && introViewed ? 'hero-title-lit' : ''}
             variants={introItem}
           >
-            <span className="hero-title-line">بیرون، برف.</span>
+            <span className="hero-title-line">{isEn ? 'Outside, snow.' : 'بیرون، برف.'}</span>
             <br />{' '}
             <span className="hero-title-line">
-              اینجا، <em>یلدا.</em>
+              {isEn ? (
+                <>
+                  Inside, <em>Yalda.</em>
+                </>
+              ) : (
+                <>
+                  اینجا، <em>یلدا.</em>
+                </>
+              )}
             </span>
           </motion.h1>
           <motion.p className="winter-subtitle" variants={introItem}>
-            انار و شیرینی و شعر؛ دور یک میز.
+            {isEn
+              ? 'Pomegranates, sweets, and poetry — gathered around one table.'
+              : 'انار و شیرینی و شعر؛ دور یک میز.'}
           </motion.p>
           {event ? (
             <Button asChild className="winter-main-cta">
               <motion.a href="#gifts" variants={introItem}>
-                برای سفره چی بیاریم؟ <ArrowDown size={17} />
+                {isEn ? 'What to bring for the table?' : 'برای سفره چی بیاریم؟'}{' '}
+                <ArrowDown size={17} />
               </motion.a>
             </Button>
           ) : (
             <div className="winter-gate" role="status">
               {loading
-                ? 'در حال باز کردن دعوت‌نامه…'
-                : error || 'با لینک اختصاصی خانواده وارد شوید.'}
+                ? isEn
+                  ? 'Opening your invitation…'
+                  : 'در حال باز کردن دعوت‌نامه…'
+                : error ||
+                  (isEn
+                    ? 'Open using your personal family invitation link.'
+                    : 'با لینک اختصاصی خانواده وارد شوید.')}
             </div>
           )}
           {reservedParkingNumber != null && (
@@ -334,19 +407,26 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               href="#reserved-parking"
               variants={introItem}
             >
-              <SquareParking size={17} aria-hidden="true" /> پارکینگ رزروشدهٔ شما
+              <SquareParking size={17} aria-hidden="true" />{' '}
+              {isEn ? 'Your reserved parking' : 'پارکینگ رزروشدهٔ شما'}
             </motion.a>
           )}
           <div className="winter-signature">
-            <span aria-hidden="true">✧</span> یک دورهمیِ ایرانی <span className="winter-line" />
+            <span aria-hidden="true">✧</span>{' '}
+            {isEn ? 'A Persian winter gathering' : 'یک دورهمیِ ایرانی'}{' '}
+            <span className="winter-line" />
           </div>
         </motion.div>
         <LivingPhoto onReady={() => setPhotoReady(true)} ready={photoReady} />
       </section>
       {data && event && (
         <>
-          <section id="details" className="winter-details winter-width" aria-label="جزئیات مهمانی">
-            <EventTimeCard data={data} />
+          <section
+            id="details"
+            className="winter-details winter-width"
+            aria-label={isEn ? 'Event details' : 'جزئیات مهمانی'}
+          >
+            <EventTimeCard data={data} locale={locale} />
             <motion.div
               className="venue-location-card"
               {...gentleArrival}
@@ -355,20 +435,25 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               <div className="venue-location-copy">
                 <span className="venue-address">
                   <small>
-                    <MapPin size={16} /> محل دورهمی
+                    <MapPin size={16} /> {isEn ? 'Venue' : 'محل دورهمی'}
                   </small>
                   <strong dir={event.venue.includes('Sloane') ? 'ltr' : undefined}>
-                    {event.venue || 'خانهٔ میزبان'}
+                    {event.venue || (isEn ? 'Host Residence' : 'خانهٔ میزبان')}
                   </strong>
                   <span dir={event.venue.includes('Sloane') ? 'ltr' : undefined}>
                     {event.address}
                   </span>
-                  {event.venue.includes('Sloane') && <small>{event.entrance}</small>}
+                  {event.venue.includes('Sloane') && (
+                    <small>{isEn ? 'Floor 2 · Grid Lounge' : event.entrance}</small>
+                  )}
                 </span>
-                <nav className="venue-route-links" aria-label="مسیریابی مهمانی">
+                <nav
+                  className="venue-route-links"
+                  aria-label={isEn ? 'Directions' : 'مسیریابی مهمانی'}
+                >
                   <a
                     className="venue-map-button venue-action"
-                    aria-label="موقعیت ساختمان"
+                    aria-label={isEn ? 'Building directions' : 'موقعیت ساختمان'}
                     href={
                       event.venue.includes('Sloane')
                         ? venueLinks.building
@@ -381,15 +466,17 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                       <Building2 size={22} strokeWidth={1.6} />
                     </span>
                     <span className="venue-route-label">
-                      <strong>ساختمان</strong>
-                      <small>برج شرقی</small>
+                      <strong>{isEn ? 'Building' : 'ساختمان'}</strong>
+                      <small>{isEn ? 'East Tower' : 'برج شرقی'}</small>
                     </span>
                     <ArrowUpLeft className="venue-route-arrow" size={17} aria-hidden="true" />
                   </a>
                   {event.venue.includes('Sloane') && (
                     <a
                       className="venue-parking-button venue-action"
-                      aria-label="مسیریابی پارکینگ برج شرقی و غربی"
+                      aria-label={
+                        isEn ? 'Parking directions' : 'مسیریابی پارکینگ برج شرقی و غربی'
+                      }
                       href={venueLinks.parking}
                       target="_blank"
                       rel="noreferrer"
@@ -398,8 +485,8 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                         <SquareParking size={22} strokeWidth={1.6} />
                       </span>
                       <span className="venue-route-label">
-                        <strong>پارکینگ</strong>
-                        <small>برج شرقی و غربی</small>
+                        <strong>{isEn ? 'Parking' : 'پارکینگ'}</strong>
+                        <small>{isEn ? 'East & West Towers' : 'برج شرقی و غربی'}</small>
                       </span>
                       <ArrowUpLeft className="venue-route-arrow" size={17} aria-hidden="true" />
                     </a>
@@ -410,31 +497,44 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                 <div className="venue-photo">
                   <Image
                     src={`${basePath}/images/sloane-east-tower.webp`}
-                    alt="ورودی و نمای ساختمان اسلون، برج شرقی"
+                    alt={
+                      isEn
+                        ? 'Sloane Apartments East Tower entrance'
+                        : 'ورودی و نمای ساختمان اسلون، برج شرقی'
+                    }
                     width={480}
                     height={360}
                     sizes="(max-width: 640px) 100vw, 240px"
                   />
-                  <span>اینجا منتظرتونیم</span>
+                  <span>{isEn ? 'Waiting for you here' : 'اینجا منتظرتونیم'}</span>
                 </div>
               )}
               {contacts.length > 0 && (
-                <section className="venue-contact-block" aria-label="هماهنگی ورود و پارکینگ">
+                <section
+                  className="venue-contact-block"
+                  aria-label={isEn ? 'Entry & parking coordination' : 'هماهنگی ورود و پارکینگ'}
+                >
                   {reservedParkingNumber != null && (
                     <dl className="venue-parking-reservation" id="reserved-parking">
                       <dt>
                         <SquareParking size={19} aria-hidden="true" />
-                        <span>شمارهٔ پارکینگ رزروشده شما</span>
+                        <span>
+                          {isEn ? 'Your reserved parking spot' : 'شمارهٔ پارکینگ رزروشده شما'}
+                        </span>
                       </dt>
-                      <dd dir="ltr">{parkingNumberFormat.format(reservedParkingNumber)}</dd>
+                      <dd dir="ltr">{formatCount(reservedParkingNumber, locale)}</dd>
                     </dl>
                   )}
                   <div className="venue-contact-intro">
-                    <h3>هماهنگی ورود و پارکینگ</h3>
+                    <h3>{isEn ? 'Entry & parking' : 'هماهنگی ورود و پارکینگ'}</h3>
                     <p>
                       {reservedParkingNumber != null
-                        ? 'اگر برای ورود یا پیدا کردن جای پارک کمک خواستید، با یکی از ما تماس بگیرید.'
-                        : 'برای ورود یا پارکینگ، با یکی از ما هماهنگ کنید؛ مشخصات خودرو را هم در پاسخ دعوت بنویسید.'}
+                        ? isEn
+                          ? 'If you need help with entry or finding your spot, give either of us a call.'
+                          : 'اگر برای ورود یا پیدا کردن جای پارک کمک خواستید، با یکی از ما تماس بگیرید.'
+                        : isEn
+                          ? 'Reach out to either of us for entry or parking, and add your vehicle details in your RSVP.'
+                          : 'برای ورود یا پارکینگ، با یکی از ما هماهنگ کنید؛ مشخصات خودرو را هم در پاسخ دعوت بنویسید.'}
                     </p>
                   </div>
                   <div className="venue-contact-links">
@@ -443,10 +543,10 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                         key={phone}
                         className="venue-action"
                         href={`tel:${phone.length === 10 ? '+1' : ''}${phone}`}
-                        aria-label={`تماس با ${name}`}
+                        aria-label={isEn ? `Call ${name}` : `تماس با ${name}`}
                       >
                         <span className="venue-contact-name">
-                          <small>تماس با</small>
+                          <small>{isEn ? 'Call' : 'تماس با'}</small>
                           <strong>{name}</strong>
                         </span>
                         <span className="venue-contact-phone-icon" aria-hidden="true">
@@ -460,15 +560,19 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   </div>
                 </section>
               )}
-              <WifiCard />
+              <WifiCard locale={locale} />
             </motion.div>
           </section>
-          {event.features.gifts && <Gifts data={data} reload={reload} />}
+          {event.features.gifts && <Gifts data={data} reload={reload} locale={locale} />}
           <section className="winter-bottom winter-width">
             <motion.div id="rsvp" className="winter-rsvp" {...gentleArrival}>
-              <h2>منتظر شما هستیم</h2>
-              <p className="muted">بگید کی میاد تا جاش رو دور میز نگه داریم ❤️</p>
-              <Rsvp data={data} onSaved={reload} />
+              <h2>{isEn ? 'We can’t wait to see you' : 'منتظر شما هستیم'}</h2>
+              <p className="muted">
+                {isEn
+                  ? 'Let us know who’s coming so we can save your seats around the table ❤️'
+                  : 'بگید کی میاد تا جاش رو دور میز نگه داریم ❤️'}
+              </p>
+              <Rsvp data={data} onSaved={reload} locale={locale} />
             </motion.div>
             {event.features.hafez && (
               <motion.div
@@ -487,8 +591,12 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                   </span>
                   <FortuneBook opening={drawing} interactive />
                 </div>
-                <h2>حافظ، برای امروز.</h2>
-                <p className="fortune-lounge-copy">یه نیت توی دلتون کنید؛ باقی‌ش با حافظ.</p>
+                <h2>{isEn ? 'Hafez, for today.' : 'حافظ، برای امروز.'}</h2>
+                <p className="fortune-lounge-copy">
+                  {isEn
+                    ? 'Make a quiet wish in your heart; leave the rest to Hafez.'
+                    : 'یه نیت توی دلتون کنید؛ باقی‌ش با حافظ.'}
+                </p>
                 <Button
                   variant="outline"
                   className="fortune-intention-button"
@@ -498,15 +606,21 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                 >
                   <BookOpen size={17} />
                   {drawing
-                    ? 'در حال گشودن دیوان…'
+                    ? isEn
+                      ? 'Opening the Divan…'
+                      : 'در حال گشودن دیوان…'
                     : fortune?.day === torontoDay()
-                      ? 'دیدن فال امروز'
-                      : 'نیت کردم'}
+                      ? isEn
+                        ? 'View today’s fortune'
+                        : 'دیدن فال امروز'
+                      : isEn
+                        ? 'I’ve made a wish'
+                        : 'نیت کردم'}
                 </Button>
                 {fortune?.day === torontoDay() && (
                   <small className="fortune-tomorrow">
                     <Clock size={13} />
-                    برای فال بعدی، فردا سر بزنید.
+                    {isEn ? 'Come back tomorrow for a new fortune.' : 'برای فال بعدی، فردا سر بزنید.'}
                   </small>
                 )}
               </motion.div>
@@ -532,8 +646,12 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
               </span>
               <FortuneBook opening={drawing} interactive />
             </div>
-            <h2>حافظ، برای امروز.</h2>
-            <p className="fortune-lounge-copy">یه نیت توی دلتون کنید؛ باقی‌ش با حافظ.</p>
+            <h2>{isEn ? 'Hafez, for today.' : 'حافظ، برای امروز.'}</h2>
+            <p className="fortune-lounge-copy">
+              {isEn
+                ? 'Make a quiet wish in your heart; leave the rest to Hafez.'
+                : 'یه نیت توی دلتون کنید؛ باقی‌ش با حافظ.'}
+            </p>
             <Button
               variant="outline"
               className="fortune-intention-button"
@@ -543,21 +661,27 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
             >
               <BookOpen size={17} />
               {drawing
-                ? 'در حال گشودن دیوان…'
+                ? isEn
+                  ? 'Opening the Divan…'
+                  : 'در حال گشودن دیوان…'
                 : fortune?.day === torontoDay()
-                  ? 'فال امروز را دوباره بخوانید'
-                  : 'نیت کردم؛ فال امروز'}
+                  ? isEn
+                    ? 'Read today’s fortune again'
+                    : 'فال امروز را دوباره بخوانید'
+                  : isEn
+                    ? 'I’ve made a wish · Reveal fortune'
+                    : 'نیت کردم؛ فال امروز'}
             </Button>
             {fortune?.day === torontoDay() && (
               <small className="fortune-tomorrow">
                 <Clock size={13} />
-                برای فال بعدی، فردا سر بزنید.
+                {isEn ? 'Come back tomorrow for a new fortune.' : 'برای فال بعدی، فردا سر بزنید.'}
               </small>
             )}
           </motion.div>
         </section>
       )}
-      <EveningPalette />
+      <EveningPalette locale={locale} />
       <footer className="winter-footer winter-width">
         {[
           { username: 'amastaneh', name: 'امیر' },
@@ -600,7 +724,7 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           </svg>
         </a>
         <a className="footer-host" href={`${basePath}/admin/`}>
-          ورود میزبان
+          {isEn ? 'Host sign in' : 'ورود میزبان'}
         </a>
       </footer>
       <Dialog open={fortuneOpen} onOpenChange={changeFortuneOpen}>
@@ -628,13 +752,27 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
           </div>
           <DialogTitle>
             {drawing
-              ? ['چشم‌ها رو ببندید، نیت کنید…', 'حافظ داره ورق می‌خوره…', 'این غزل، برای شماست…'][
+              ? (isEn
+                  ? [
+                      'Close your eyes, make a wish…',
+                      'Turning the pages of Hafez…',
+                      'This ghazal is for you…',
+                    ]
+                  : ['چشم‌ها رو ببندید، نیت کنید…', 'حافظ داره ورق می‌خوره…', 'این غزل، برای شماست…'])[
                   fortunePhase
                 ]
-              : 'این فال امروز شماست'}
+              : isEn
+                ? 'Your Hafez fortune for today'
+                : 'این فال امروز شماست'}
           </DialogTitle>
           <DialogDescription>
-            {drawing ? 'چند لحظه، فقط شما و نیتتون.' : 'برای فال بعدی، فردا سر بزنید.'}
+            {drawing
+              ? isEn
+                ? 'A quiet moment, just you and your wish.'
+                : 'چند لحظه، فقط شما و نیتتون.'
+              : isEn
+                ? 'Come back tomorrow for a new fortune.'
+                : 'برای فال بعدی، فردا سر بزنید.'}
           </DialogDescription>
           {drawing && (
             <div className="fortune-ceremony-progress">
@@ -642,7 +780,8 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                 <i />
               </span>
               <p className="fortune-reveal-status" role="status">
-                در حال گشودن دیوان<span aria-hidden="true"> ✦</span>
+                {isEn ? 'Opening the Divan' : 'در حال گشودن دیوان'}
+                <span aria-hidden="true"> ✦</span>
               </p>
               <span className="fortune-progress-stars" aria-hidden="true">
                 {[0, 1, 2].map((step) => (
@@ -669,14 +808,16 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                غزل {number(poem.ghazal)} · خواندن در گنجور
+                {isEn
+                  ? `Ghazal ${poem.ghazal} · Read on Ganjoor`
+                  : `غزل ${number(poem.ghazal)} · خواندن در گنجور`}
               </a>
               <Button
                 variant="outline"
                 className="fortune-return"
                 onClick={() => changeFortuneOpen(false)}
               >
-                برگشت به دورهمی
+                {isEn ? 'Back to the gathering' : 'برگشت به دورهمی'}
               </Button>
             </div>
           )}
@@ -685,9 +826,10 @@ export function Invitation({ invitationSlug }: { invitationSlug?: string }) {
     </main>
   );
 }
-function EventTimeCard({ data }: { data: InvitationData }) {
+function EventTimeCard({ data, locale }: { data: InvitationData; locale: Locale }) {
+  const isEn = locale === 'en';
   const { event } = data;
-  const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+  const parts = new Intl.DateTimeFormat(isEn ? 'en-CA' : 'fa-IR-u-ca-persian', {
     timeZone: 'America/Toronto',
     day: 'numeric',
     month: 'long',
@@ -701,26 +843,45 @@ function EventTimeCard({ data }: { data: InvitationData }) {
   })
     .formatToParts(new Date(event.startsAt))
     .find((p) => p.type === 'year')!.value;
-  const year = new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(
-    Number(solarYear) + 1180,
-  );
-  const gregorian = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
-    timeZone: 'America/Toronto',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(event.startsAt));
+  const year = isEn
+    ? part('year')
+    : new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(Number(solarYear) + 1180);
+  const gregorian = isEn
+    ? new Intl.DateTimeFormat('en-US-u-ca-persian', {
+        timeZone: 'America/Toronto',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(new Date(event.startsAt))
+    : new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
+        timeZone: 'America/Toronto',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(new Date(event.startsAt));
+  const enTime = (iso: string) =>
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Toronto',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(iso));
   const endParts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Toronto',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(new Date(event.endsAt));
-  const end = endParts === '00:00' ? '۲۴:۰۰' : timeLabel(event.endsAt);
+  const startLabel = isEn ? enTime(event.startsAt) : timeLabel(event.startsAt);
+  const end = isEn
+    ? enTime(event.endsAt)
+    : endParts === '00:00'
+      ? '۲۴:۰۰'
+      : timeLabel(event.endsAt);
   return (
     <motion.div className="venue-time-card time-keepsake" {...gentleArrival}>
       <div className="venue-time-heading">
-        <span className="venue-time-kicker">قرار ما</span>
+        <span className="venue-time-kicker">{isEn ? 'Save the evening' : 'قرار ما'}</span>
         <span className="venue-time-star" aria-hidden="true">
           ✦
         </span>
@@ -743,17 +904,18 @@ function EventTimeCard({ data }: { data: InvitationData }) {
       <div className="venue-time-window">
         <Clock size={18} aria-hidden="true" />
         <span className="venue-time-hours">
-          <time dateTime={event.startsAt}>{timeLabel(event.startsAt)}</time>
-          <span>تا</span>
+          <time dateTime={event.startsAt}>{startLabel}</time>
+          <span>{isEn ? 'to' : 'تا'}</span>
           <time dateTime={event.endsAt}>{end}</time>
         </span>
-        <span className="venue-time-zone">به وقت تورنتو</span>
+        <span className="venue-time-zone">{isEn ? 'Toronto time' : 'به وقت تورنتو'}</span>
       </div>
-      <CalendarOptions data={data} />
+      <CalendarOptions data={data} locale={locale} />
     </motion.div>
   );
 }
-function CalendarOptions({ data }: { data: InvitationData }) {
+function CalendarOptions({ data, locale }: { data: InvitationData; locale: Locale }) {
+  const isEn = locale === 'en';
   const links = calendarLinks(data.event);
   const calendar = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -777,23 +939,25 @@ function CalendarOptions({ data }: { data: InvitationData }) {
     >
       <summary className="button button-outline venue-action">
         <CalendarDays size={16} />
-        ثبت در تقویم
+        {isEn ? 'Add to calendar' : 'ثبت در تقویم'}
         <ChevronDown className="calendar-chevron" size={16} />
       </summary>
       <div className="calendar-menu">
-        <span className="calendar-menu-heading">کجا ثبتش کنیم؟</span>
+        <span className="calendar-menu-heading">
+          {isEn ? 'Choose your calendar' : 'کجا ثبتش کنیم؟'}
+        </span>
         <a href={links.google} target="_blank" rel="noreferrer">
           <span className="calendar-provider" aria-hidden="true">
             G
           </span>
-          تقویم گوگل
+          {isEn ? 'Google Calendar' : 'تقویم گوگل'}
           <ArrowUpLeft size={15} aria-hidden="true" />
         </a>
         <a href={links.outlook} target="_blank" rel="noreferrer">
           <span className="calendar-provider" aria-hidden="true">
             O
           </span>
-          اوت‌لوک
+          {isEn ? 'Outlook' : 'اوت‌لوک'}
           <ArrowUpLeft size={15} aria-hidden="true" />
         </a>
         <button
@@ -806,7 +970,7 @@ function CalendarOptions({ data }: { data: InvitationData }) {
           }
         >
           <CalendarDays size={18} aria-hidden="true" />
-          تقویم اپل یا دریافت فایل
+          {isEn ? 'Apple Calendar / Download .ics' : 'تقویم اپل یا دریافت فایل'}
           <ArrowDown size={15} aria-hidden="true" />
         </button>
       </div>
