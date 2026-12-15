@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Vazirmatn, Lalezar, Lateef, Geist } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import './globals.css';
@@ -22,6 +22,10 @@ const lateef = Lateef({
   display: 'swap',
   preload: false,
 });
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
 export const metadata: Metadata = {
   metadataBase: new URL('https://yalda-night-invitation.vercel.app'),
   title: 'یلدا | بلندترین شب، کنار هم',

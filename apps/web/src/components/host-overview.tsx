@@ -2,7 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
+  Clock,
   Copy,
+  HelpCircle,
   RefreshCw,
   Search,
   Users,
@@ -11,6 +14,7 @@ import {
   ArrowUpLeft,
   Pencil,
   MessageSquareText,
+  XCircle,
 } from 'lucide-react';
 import { requestApi } from '@/lib/transport';
 import { formatVehicle } from '@/lib/vehicle-display';
@@ -106,6 +110,32 @@ export function HostOverview({
     return `${greetingName} جان دوست داشتنی،\nخیلی خوشحال میشیم که امسال شب یلدا و تولد امیر رو کنار هم جشن بگیریم.\n\nسه شنبه ۲۲ دسامبر ساعت ۷ شب\nلطفاً اطلاعات بیشتر رو تو لینک زیر ببینید.\n${url(f.slug)}`;
   };
   const total = families.flatMap((f) => f.members);
+  const counts: Record<Attendance, number> = {
+    attending: total.filter((m) => m.status === 'attending').length,
+    declined: total.filter((m) => m.status === 'declined').length,
+    maybe: total.filter((m) => m.status === 'maybe').length,
+    pending: total.filter((m) => m.status === 'pending').length,
+  };
+  const familyCounts: Record<Attendance, number> = {
+    attending: families.filter((f) => f.members.some((m) => m.status === 'attending')).length,
+    declined: families.filter((f) => f.members.some((m) => m.status === 'declined')).length,
+    maybe: families.filter((f) => f.members.some((m) => m.status === 'maybe')).length,
+    pending: families.filter((f) => f.members.some((m) => m.status === 'pending')).length,
+  };
+  const pct = (n: number) => (total.length ? Math.round((n / total.length) * 100) : 0);
+  const totalCars = families.filter((f) => f.vehicle).length;
+  const reservedCars = families.filter((f) => f.vehicle && f.reservedParkingNumber != null).length;
+  const totalGifts = families.reduce((sum, f) => sum + f.gifts.length, 0);
+  const giftFamilies = families.filter((f) => f.gifts.length > 0).length;
+  const giftBreakdown = giftOptions.map((option) => ({
+    id: option.id,
+    title: option.title,
+    emoji: option.emoji,
+    count: families.filter((f) => f.gifts.includes(option.id)).length,
+    capacity: option.capacity,
+  }));
+  const respondedPeople = total.length - counts.pending;
+  const responseRate = pct(respondedPeople);
   const searched = families.filter((f) =>
     `${f.name} ${f.slug} ${f.members.map((m) => m.name).join(' ')} ${f.vehicle?.plate || ''} ${f.vehicle?.brand || ''} ${f.gifts.map((id) => giftName(f, id)).join(' ')}`
       .toLocaleLowerCase()
@@ -116,34 +146,73 @@ export function HostOverview({
   );
   const cars = searched.filter((f) => f.vehicle);
   const complete = families.filter((f) => f.members.every((m) => m.status !== 'pending')).length;
+  const statusIcons: Record<Attendance, React.ReactNode> = {
+    attending: <CheckCircle2 size={17} aria-hidden="true" />,
+    declined: <XCircle size={17} aria-hidden="true" />,
+    maybe: <HelpCircle size={17} aria-hidden="true" />,
+    pending: <Clock size={17} aria-hidden="true" />,
+  };
   return (
     <main className="host-page host-console host-compact">
       <header className="host-heading">
-        <div>
-          <span className="winter-eyebrow">دورهمی یلدا · پنل میزبان</span>
-          <h1>مهمان‌های شب یلدا</h1>
-          <p>
-            {loaded
-              ? `${fa(complete)} از ${fa(families.length)} خانواده پاسخ حضورشان را کامل ثبت کرده‌اند.`
-              : loginRequired
-                ? 'مدیریت حضور، پذیرایی و پارکینگ'
-                : guests.length
-                  ? `در حال دریافت اطلاعات ${fa(guests.length)} خانواده…`
-                  : 'در حال دریافت اطلاعات…'}
-          </p>
+        <div className="host-heading-top">
+          <div>
+            <span className="winter-eyebrow">دورهمی یلدا · پنل میزبان</span>
+            <h1>مهمان‌های شب یلدا</h1>
+            <p>
+              {loaded
+                ? `${fa(total.length)} مهمان در ${fa(families.length)} خانواده · ${fa(complete)} خانواده پاسخ کامل داده‌اند`
+                : loginRequired
+                  ? 'مدیریت حضور، پذیرایی و پارکینگ'
+                  : guests.length
+                    ? `در حال دریافت اطلاعات ${fa(guests.length)} خانواده…`
+                    : 'در حال دریافت اطلاعات…'}
+            </p>
+          </div>
+          <button
+            className="host-button"
+            onClick={() => {
+              setLoading(true);
+              setError('');
+              void reload();
+            }}
+            disabled={loading}
+          >
+            <RefreshCw size={16} className={loading ? 'host-spinning' : ''} />
+            {loading ? 'در حال دریافت…' : 'تازه‌سازی'}
+          </button>
         </div>
-        <button
-          className="host-button"
-          onClick={() => {
-            setLoading(true);
-            setError('');
-            void reload();
-          }}
-          disabled={loading}
-        >
-          <RefreshCw size={16} className={loading ? 'host-spinning' : ''} />
-          {loading ? 'در حال دریافت…' : 'تازه‌سازی'}
-        </button>
+        {loaded && total.length > 0 && (
+          <div className="host-hero-progress" aria-label="نسبت وضعیت حضور مهمان‌ها">
+            <div className="host-hero-progress-meta">
+              <span>
+                پاسخ‌گویی: <strong>{fa(responseRate)}٪</strong> ({fa(respondedPeople)} از{' '}
+                {fa(total.length)} نفر)
+              </span>
+              <span>
+                قطعی تا الان: <strong>{fa(counts.attending)} نفر</strong>
+              </span>
+            </div>
+            <div className="host-progress-bar" role="img" aria-label={`${fa(counts.attending)} می‌آیند، ${fa(counts.maybe)} قطعی نیست، ${fa(counts.declined)} نمی‌آیند، ${fa(counts.pending)} بی‌پاسخ`}>
+              <span
+                className="bar-attending"
+                style={{ width: `${(counts.attending / total.length) * 100}%` }}
+              />
+              <span
+                className="bar-maybe"
+                style={{ width: `${(counts.maybe / total.length) * 100}%` }}
+              />
+              <span
+                className="bar-declined"
+                style={{ width: `${(counts.declined / total.length) * 100}%` }}
+              />
+              <span
+                className="bar-pending"
+                style={{ width: `${(counts.pending / total.length) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
       </header>
       {error && (
         <p className="host-notice" role="alert">
@@ -198,24 +267,80 @@ export function HostOverview({
               ذخیرهٔ پاسخ‌های جدید هنوز فعال نشده است.
             </p>
           )}
-          <section className="host-attendance" aria-label="خلاصهٔ حضور مهمان‌ها">
-            {statuses.map((s) => (
+          <section className="host-analytics" aria-label="خلاصهٔ آمار مهمانی">
+            <div className="host-attendance" aria-label="خلاصهٔ حضور مهمان‌ها">
+              {statuses.map((s) => (
+                <button
+                  key={s}
+                  data-status={s}
+                  aria-pressed={view === 'families' && status === s}
+                  onClick={() => {
+                    setView('families');
+                    setStatus((current) => (current === s ? 'all' : s));
+                  }}
+                >
+                  <div className="host-kpi-head">
+                    <span className="host-kpi-label">
+                      {statusIcons[s]}
+                      {labels[s]}
+                    </span>
+                    <span className="host-kpi-pct">{fa(pct(counts[s]))}٪</span>
+                  </div>
+                  <div className="host-kpi-body">
+                    <strong>
+                      {fa(counts[s])}
+                      <small> نفر</small>
+                    </strong>
+                    <span className="host-kpi-sub">{fa(familyCounts[s])} خانواده</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div className="host-ops-strip">
               <button
-                key={s}
-                data-status={s}
-                aria-pressed={view === 'families' && status === s}
-                onClick={() => {
-                  setView('families');
-                  setStatus((current) => (current === s ? 'all' : s));
-                }}
+                type="button"
+                className={`host-ops-card ${view === 'parking' ? 'is-active' : ''}`}
+                onClick={() => setView('parking')}
               >
-                <span>{labels[s]}</span>
-                <strong>
-                  {fa(total.filter((m) => m.status === s).length)}
-                  <small> نفر</small>
-                </strong>
+                <span className="host-ops-icon" aria-hidden="true">
+                  <CarFront size={18} />
+                </span>
+                <span className="host-ops-copy">
+                  <strong>پارکینگ و خودروها</strong>
+                  <small>
+                    {fa(totalCars)} خودرو ثبت شده · {fa(reservedCars)} شماره رزرو شده
+                    {totalCars > reservedCars ? ` (${fa(totalCars - reservedCars)} در انتظار)` : ''}
+                  </small>
+                </span>
               </button>
-            ))}
+              <button
+                type="button"
+                className={`host-ops-card host-ops-gifts ${view === 'gifts' ? 'is-active' : ''}`}
+                onClick={() => setView('gifts')}
+              >
+                <span className="host-ops-icon" aria-hidden="true">
+                  <Gift size={18} />
+                </span>
+                <span className="host-ops-copy">
+                  <strong>
+                    سفرهٔ یلدا و هدایا{' '}
+                    <span className="host-ops-total">
+                      ({fa(totalGifts)} انتخاب · {fa(giftFamilies)} خانواده)
+                    </span>
+                  </strong>
+                  <span className="host-ops-pills">
+                    {giftBreakdown.map((g) => (
+                      <span
+                        key={g.id}
+                        className={`host-ops-pill ${g.count >= g.capacity ? 'is-full' : ''}`}
+                      >
+                        {g.title}: <b>{fa(g.count)}</b>/{fa(g.capacity)}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </button>
+            </div>
           </section>
           <div className="host-workspace">
             {canManage && (

@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS party_gift_options (
   id text PRIMARY KEY,
   capacity integer NOT NULL CHECK (capacity > 0)
 );
-INSERT INTO party_gift_options(id, capacity) VALUES ('pomegranate',5),('pastry',4),('gift-card',20),('pin',1) ON CONFLICT DO NOTHING;
+INSERT INTO party_gift_options(id, capacity) VALUES ('pomegranate',6),('pastry',6),('gift-card',20),('pin',1) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS party_family_gifts (
   family_id integer NOT NULL REFERENCES party_families(id) ON DELETE CASCADE,
   gift_id text NOT NULL REFERENCES party_gift_options(id),

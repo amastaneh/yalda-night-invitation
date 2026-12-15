@@ -6,14 +6,14 @@ export const giftOptions = [
     id: 'pomegranate',
     title: 'دسر انار',
     note: 'یک ظرف برای پذیرایی؛ پیشنهاد ما انار دانه‌شده است.',
-    capacity: 5,
+    capacity: 6,
     emoji: '🍎',
   },
   {
     id: 'pastry',
     title: 'شیرینی',
     note: 'یک بسته کوچیک کافیه؛ به ترتیب علاقه مرتب شده.',
-    capacity: 4,
+    capacity: 6,
     emoji: '🍰',
   },
   {
