@@ -3,10 +3,20 @@ import Image from 'next/image';
 import * as motion from 'motion/react-m';
 import { ArrowDown } from 'lucide-react';
 import { basePath } from '@/lib/api';
+import type { Locale } from '@/lib/i18n';
 
 // A single 3:2 canvas holds the image and its overlays. Cover scaling crops that
 // canvas as a whole, preserving flame/tea alignment even in portrait viewports.
-export function LivingPhoto({ onReady, ready }: { onReady: () => void; ready: boolean }) {
+export function LivingPhoto({
+  onReady,
+  ready,
+  locale = 'fa',
+}: {
+  onReady: () => void;
+  ready: boolean;
+  locale?: Locale;
+}) {
+  const isEn = locale === 'en';
   return (
     <motion.div
       className="winter-hero-art"
@@ -110,7 +120,7 @@ export function LivingPhoto({ onReady, ready }: { onReady: () => void; ready: bo
         ))}
       </div>
       <a className="photo-scroll-cue" href="#invitation-intro">
-        ادامهٔ دعوت‌نامه <ArrowDown size={16} />
+        {isEn ? 'Continue to Invitation' : 'ادامهٔ دعوت‌نامه'} <ArrowDown size={16} />
       </a>
     </motion.div>
   );

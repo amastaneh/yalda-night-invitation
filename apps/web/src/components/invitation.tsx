@@ -417,7 +417,7 @@ export function Invitation({
             <span className="winter-line" />
           </div>
         </motion.div>
-        <LivingPhoto onReady={() => setPhotoReady(true)} ready={photoReady} />
+        <LivingPhoto onReady={() => setPhotoReady(true)} ready={photoReady} locale={locale} />
       </section>
       {data && event && (
         <>
