@@ -911,6 +911,37 @@ export async function GET() {
             <input type="checkbox" id="backCutLines" />
             نمایش خطوط برش عمودی روی صفحهٔ پشت
           </label>
+          <div class="field-row">
+            <div class="field">
+              <label>متن زیر «یلداتون مبارک»</label>
+              <input type="text" id="backYearText" style="direction:rtl;text-align:right" />
+            </div>
+            <div class="field">
+              <label>فونت سال</label>
+              <select id="backYearFont">
+                <option value="'IranNastaliqLocal', serif">ایران نستعلیق (IranNastaliq)</option>
+                <option value="'ShekastehLocal', serif">شکسته نستعلیق (Shekasteh)</option>
+                <option value="'DimaShekastehLocal', serif">دیما شکسته (Dima Shekasteh)</option>
+                <option value="'Lateef', serif">Lateef</option>
+                <option value="'Amiri', serif">Amiri</option>
+                <option value="'Vazirmatn', sans-serif">Vazirmatn</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>موقعیت Y سال</label>
+              <input type="number" id="backYearY" min="0" max="1500" step="1" />
+            </div>
+            <div class="field">
+              <label>سایز سال</label>
+              <input type="number" id="backYearSize" min="12" max="120" step="1" />
+            </div>
+            <div class="field">
+              <label>رنگ سال</label>
+              <input type="color" id="backYearColor" />
+            </div>
+          </div>
         </div>
       </details>
 
@@ -981,7 +1012,7 @@ export async function GET() {
     const DATA = ${escapeInlineJson(payload)};
     const BASE_W = 2000;
     const BASE_H = 1500;
-    const STORAGE_KEY = 'yalda-hafez-print-studio-v3';
+    const STORAGE_KEY = 'yalda-hafez-print-studio-v4';
 
     const PRESETS = {
       letter: { pageWidth: 1056, pageHeight: 816 },
@@ -1045,6 +1076,11 @@ export async function GET() {
       backY: 750,
       backX: 0,
       backCutLines: false,
+      backYearText: '۲۵۸۵',
+      backYearFont: "'IranNastaliqLocal', serif",
+      backYearY: 1004,
+      backYearSize: 52,
+      backYearColor: '#b51525',
     };
 
     function loadConfig() {
@@ -1515,6 +1551,9 @@ export async function GET() {
       }
 
       const motifDim = cfg.backSize * Math.min(scaleX, scaleY);
+      const sxBack = (v) => (v * scaleX).toFixed(2) + 'px';
+      const syBack = (v) => (v * scaleY).toFixed(2) + 'px';
+      const sfBack = (v) => (v * Math.min(scaleX, scaleY)).toFixed(2) + 'px';
       colCenters.forEach((cx) => {
         const img = document.createElement('img');
         img.className = 'back-motif';
@@ -1525,6 +1564,22 @@ export async function GET() {
         img.style.left = ((cx + cfg.backX) * scaleX - motifDim / 2).toFixed(2) + 'px';
         img.style.top = (cfg.backY * scaleY - motifDim / 2).toFixed(2) + 'px';
         backInner.appendChild(img);
+
+        if (cfg.backYearText && String(cfg.backYearText).trim()) {
+          const yearEl = document.createElement('div');
+          yearEl.className = 'slot-el';
+          yearEl.textContent = String(cfg.backYearText).trim();
+          yearEl.style.left = sxBack(cx + cfg.backX - 160);
+          yearEl.style.top = syBack(cfg.backYearY);
+          yearEl.style.width = sxBack(320);
+          yearEl.style.textAlign = 'center';
+          yearEl.style.fontFamily = cfg.backYearFont;
+          yearEl.style.fontSize = sfBack(cfg.backYearSize);
+          yearEl.style.lineHeight = '1.3';
+          yearEl.style.color = cfg.backYearColor;
+          yearEl.style.letterSpacing = '0.04em';
+          backInner.appendChild(yearEl);
+        }
       });
 
       backPage.appendChild(backInner);
