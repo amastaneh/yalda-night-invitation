@@ -15,7 +15,8 @@ function escapeInlineJson(value: unknown): string {
 export async function GET() {
   const payload = {
     siteUrl: hosting.siteUrl.replace(/\/$/, ''),
-    templateUrl: '/images/hafez-print-template.png',
+    frontTemplateUrl: '/images/print/hafez-card-front.png',
+    backArtworkUrl: '/images/print/hafez-card-back.png',
     fortunes: hafezFortunes.fortunes.map((f) => ({
       ghazal: f.ghazal,
       poem: f.poem,
@@ -394,6 +395,20 @@ export async function GET() {
       height: 100%;
       display: block;
       shape-rendering: crispEdges;
+    }
+    .back-motif {
+      position: absolute;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+    .back-cut-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1px dashed rgba(155, 130, 95, 0.45);
+      pointer-events: none;
     }
     .debug-guides .slot-el,
     .debug-guides .slot-qr {
@@ -876,6 +891,30 @@ export async function GET() {
       </details>
 
       <details class="ctrl-group">
+        <summary>پشت کارت (۳ عدد یلداتون مبارک)</summary>
+        <div class="ctrl-body">
+          <div class="field-row-3">
+            <div class="field">
+              <label>اندازه طرح (px)</label>
+              <input type="number" id="backSize" min="150" max="700" step="1" />
+            </div>
+            <div class="field">
+              <label>موقعیت Y</label>
+              <input type="number" id="backY" min="0" max="1500" step="1" />
+            </div>
+            <div class="field">
+              <label>انحراف X</label>
+              <input type="number" id="backX" min="-300" max="300" step="1" />
+            </div>
+          </div>
+          <label class="check-field">
+            <input type="checkbox" id="backCutLines" />
+            نمایش خطوط برش عمودی روی صفحهٔ پشت
+          </label>
+        </div>
+      </details>
+
+      <details class="ctrl-group">
         <summary>کد QR (لینک به صفحه غزل)</summary>
         <div class="ctrl-body">
           <label class="check-field">
@@ -922,7 +961,9 @@ export async function GET() {
             <option value="white">سفید</option>
           </select>
           <select id="pageFilter" aria-label="فیلتر صفحه">
-            <option value="all">نمایش همه صفحات</option>
+            <option value="all">همه صفحات (رو + ۱ صفحه پشت)</option>
+            <option value="back">فقط صفحهٔ پشت کارت (۳ عدد کنار هم)</option>
+            <option value="fronts">فقط صفحات روی کارت</option>
           </select>
         </div>
         <div class="topbar-group">
@@ -1000,6 +1041,10 @@ export async function GET() {
       qrSize: 122,
       qrColor: '#3a2414',
       qrBaseUrl: DATA.siteUrl,
+      backSize: 540,
+      backY: 750,
+      backX: 0,
+      backCutLines: false,
     };
 
     function loadConfig() {
@@ -1236,7 +1281,7 @@ export async function GET() {
     const paperSim = document.getElementById('paperSim');
     const dynamicPageStyle = document.getElementById('dynamic-page-style');
     document.getElementById('statsBadge').textContent =
-      toFaDigits(DATA.fortunes.length) + ' غزل · ' + toFaDigits(PAGES.length) + ' صفحه';
+      toFaDigits(DATA.fortunes.length) + ' غزل · ' + toFaDigits(PAGES.length) + ' رو + ۱ پشت';
 
     PAGES.forEach((group, idx) => {
       const opt = document.createElement('option');
@@ -1274,10 +1319,13 @@ export async function GET() {
       stage.innerHTML = '';
 
       PAGES.forEach((group, pageIdx) => {
-        const visibleOnScreen = selectedPage === 'all' || Number(selectedPage) === pageIdx;
+        const visibleOnScreen =
+          selectedPage === 'all' ||
+          selectedPage === 'fronts' ||
+          selectedPage === String(pageIdx);
+        if (!visibleOnScreen) return;
         const wrapper = document.createElement('div');
-        wrapper.className = 'page-wrapper' + (visibleOnScreen ? '' : ' is-hidden-print');
-        if (!visibleOnScreen) wrapper.style.display = 'none';
+        wrapper.className = 'page-wrapper';
 
         const caption = document.createElement('div');
         caption.className = 'page-caption';
@@ -1286,7 +1334,7 @@ export async function GET() {
           toFaDigits(pageIdx + 1) +
           ' از ' +
           toFaDigits(PAGES.length) +
-          ' — غزل‌های ' +
+          ' (روی کارت) — غزل‌های ' +
           group.map((g) => toFaDigits(g.ghazal)).join(' · ');
         wrapper.appendChild(caption);
 
@@ -1312,7 +1360,7 @@ export async function GET() {
         if (cfg.showTemplate) {
           const img = document.createElement('img');
           img.className = 'template-bg';
-          img.src = DATA.templateUrl;
+          img.src = DATA.frontTemplateUrl;
           img.alt = '';
           inner.appendChild(img);
         }
@@ -1426,6 +1474,63 @@ export async function GET() {
         wrapper.appendChild(frame);
         stage.appendChild(wrapper);
       });
+
+      // Dedicated Back Side Page (3x Yalda Pomegranate side-by-side aligned with the 3 front cards)
+      const showBack = selectedPage === 'all' || selectedPage === 'back';
+      if (!showBack) return;
+      const backWrapper = document.createElement('div');
+      backWrapper.className = 'page-wrapper';
+
+      const backCaption = document.createElement('div');
+      backCaption.className = 'page-caption';
+      backCaption.textContent = 'صفحهٔ پشت کارت (۳ عدد کنار هم — هم‌تراز با ۳ کارت رو)';
+      backWrapper.appendChild(backCaption);
+
+      const backFrame = document.createElement('div');
+      backFrame.className = 'page-frame';
+      backFrame.style.width = cfg.pageWidth * zoom + 'px';
+      backFrame.style.height = cfg.pageHeight * zoom + 'px';
+
+      const backPage = document.createElement('div');
+      backPage.className = 'print-page';
+      backPage.style.width = cfg.pageWidth + 'px';
+      backPage.style.height = cfg.pageHeight + 'px';
+      backPage.style.transform = 'scale(' + zoom + ')';
+      backPage.style.transformOrigin = 'top left';
+
+      const backInner = document.createElement('div');
+      backInner.className = 'sheet-inner';
+      backInner.style.width = cfg.pageWidth + 'px';
+      backInner.style.height = cfg.pageHeight + 'px';
+      backInner.style.left = cfg.offsetX + 'px';
+      backInner.style.top = cfg.offsetY + 'px';
+
+      if (cfg.backCutLines) {
+        [1 / 3, 2 / 3].forEach((ratio) => {
+          const line = document.createElement('div');
+          line.className = 'back-cut-line';
+          line.style.left = (cfg.pageWidth * ratio).toFixed(2) + 'px';
+          backInner.appendChild(line);
+        });
+      }
+
+      const motifDim = cfg.backSize * Math.min(scaleX, scaleY);
+      colCenters.forEach((cx) => {
+        const img = document.createElement('img');
+        img.className = 'back-motif';
+        img.src = DATA.backArtworkUrl;
+        img.alt = '';
+        img.style.width = motifDim.toFixed(2) + 'px';
+        img.style.height = motifDim.toFixed(2) + 'px';
+        img.style.left = ((cx + cfg.backX) * scaleX - motifDim / 2).toFixed(2) + 'px';
+        img.style.top = (cfg.backY * scaleY - motifDim / 2).toFixed(2) + 'px';
+        backInner.appendChild(img);
+      });
+
+      backPage.appendChild(backInner);
+      backFrame.appendChild(backPage);
+      backWrapper.appendChild(backFrame);
+      stage.appendChild(backWrapper);
     }
 
     // Bind all control inputs
