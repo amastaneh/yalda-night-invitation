@@ -43,7 +43,37 @@ import {
 import type { InvitationData } from '../../../../packages/shared/src';
 const Rsvp = dynamic(() => import('./rsvp').then((m) => m.Rsvp));
 const Gifts = dynamic(() => import('./gifts').then((m) => m.Gifts));
-const parkingNumberFormat = new Intl.NumberFormat('fa-IR', { useGrouping: false });
+const PUBLIC_FORTUNE_KEY = 'yalda-public-fortune';
+
+function readPublicFortune(): { day: string; ghazal?: number; index?: number } | null {
+  try {
+    const raw = localStorage.getItem(PUBLIC_FORTUNE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { day?: unknown; ghazal?: unknown; index?: unknown };
+    if (parsed?.day !== torontoDay()) {
+      localStorage.removeItem(PUBLIC_FORTUNE_KEY);
+      return null;
+    }
+    const ghazal = typeof parsed.ghazal === 'number' ? parsed.ghazal : undefined;
+    const index = typeof parsed.index === 'number' ? parsed.index : undefined;
+    if (ghazal === undefined && index === undefined) return null;
+    return { day: parsed.day, ghazal, index };
+  } catch {
+    return null;
+  }
+}
+
+function writePublicFortune(value: DailyFortune) {
+  if (typeof value.ghazal !== 'number') return;
+  try {
+    localStorage.setItem(
+      PUBLIC_FORTUNE_KEY,
+      JSON.stringify({ day: value.day, ghazal: value.ghazal }),
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const gentleArrival = {
   initial: { opacity: 0, y: 22 },
@@ -142,40 +172,20 @@ export function Invitation({
           if (result?.dailyFortune) {
             setFortune(result.dailyFortune);
           } else if (!result) {
-            try {
-              const saved = localStorage.getItem('yalda-public-fortune');
-              if (saved) {
-                const parsed = JSON.parse(saved) as DailyFortune;
-                if (
-                  parsed?.day === torontoDay() &&
-                  (typeof parsed.ghazal === 'number' || typeof parsed.index === 'number')
-                ) {
-                  void api<DailyFortune>('/public/fortune', 'guest', {
-                    ghazal: parsed.ghazal,
-                    index: parsed.index,
-                  })
-                    .then((resolved) => {
-                      if (!active) return;
-                      setFortune(resolved);
-                      try {
-                        localStorage.setItem('yalda-public-fortune', JSON.stringify(resolved));
-                      } catch {
-                        // ignore storage errors
-                      }
-                    })
-                    .catch(() => {
-                      if (
-                        active &&
-                        typeof parsed.poem === 'string' &&
-                        typeof parsed.ghazal === 'number'
-                      ) {
-                        setFortune(parsed);
-                      }
-                    });
-                }
-              }
-            } catch {
-              // ignore storage errors
+            const saved = readPublicFortune();
+            if (saved) {
+              void api<DailyFortune>('/public/fortune', 'guest', {
+                ghazal: saved.ghazal,
+                index: saved.index,
+              })
+                .then((resolved) => {
+                  if (!active) return;
+                  setFortune(resolved);
+                  writePublicFortune(resolved);
+                })
+                .catch(() => {
+                  // ignore transient network errors on background hydration
+                });
             }
           }
         }
@@ -211,6 +221,7 @@ export function Invitation({
           if (fortuneAttempt.current === attempt) setFortunePhase(phase + 1);
         }, revealDuration * fraction),
       );
+      const savedPublic = !data ? readPublicFortune() : null;
       const [result] = await Promise.all([
         fortune?.day === torontoDay() &&
         typeof fortune.poem === 'string' &&
@@ -218,12 +229,12 @@ export function Invitation({
           ? Promise.resolve(fortune)
           : data
             ? api<DailyFortune>('/guest/fortune', 'guest', {})
-            : api<DailyFortune>('/public/fortune', 'guest', {}).then((next) => {
-                try {
-                  localStorage.setItem('yalda-public-fortune', JSON.stringify(next));
-                } catch {
-                  // ignore storage errors
-                }
+            : api<DailyFortune>(
+                '/public/fortune',
+                'guest',
+                savedPublic ? { ghazal: savedPublic.ghazal, index: savedPublic.index } : {},
+              ).then((next) => {
+                writePublicFortune(next);
                 return next;
               }),
         new Promise<void>((resolve) => window.setTimeout(resolve, revealDuration)),
