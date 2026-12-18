@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { PartyError, type PartyInput } from '../../../../../../packages/party/src/state';
 import {
   databaseGuestRequest,
@@ -10,6 +11,11 @@ import {
   requireHost,
   logoutHostCookie,
 } from '../../../../../../packages/party/src/host-auth';
+import {
+  fortunes,
+  resolveFortune,
+  torontoDay,
+} from '../../../../../../packages/shared/src/party';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -34,6 +40,16 @@ export async function POST(request: Request) {
     if (!input || typeof input.path !== 'string' || typeof input.method !== 'string')
       throw new PartyError(400, 'درخواست معتبر نیست.');
 
+    if (input.path === '/api/public/fortune') {
+      if (input.method !== 'POST') throw new PartyError(405, 'روش مجاز نیست.');
+      const body = (input.body || {}) as { ghazal?: unknown; index?: unknown };
+      const { fortune } = resolveFortune(
+        torontoDay(),
+        { ghazal: body.ghazal, index: body.index },
+        () => randomInt(fortunes.length),
+      );
+      return respond(200, fortune);
+    }
     if (input.path.startsWith('/api/host/')) {
       if (input.method !== 'POST') throw new PartyError(405, 'روش مجاز نیست.');
       if (input.path === '/api/host/login') {

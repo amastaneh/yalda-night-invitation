@@ -19,7 +19,9 @@ export async function api<T>(
   if (scope === 'admin' && (API === '/api/party' || new URL(API).hostname === 'script.google.com'))
     throw new Error('مدیریت دعوت‌ها در گوگل‌شیت انجام می‌شود.');
   const endpoint =
-    scope === 'guest' && /\/invite\/[0-9]{6}(?:\/(?:en|fa))?\/?$/.test(window.location.pathname)
+    scope === 'guest' &&
+    (path === '/public/fortune' ||
+      /\/invite\/[0-9]{6}(?:\/(?:en|fa))?\/?$/.test(window.location.pathname))
       ? '/api/party'
       : API;
   return requestApi<T>(endpoint, path, getSession(scope), data, method);

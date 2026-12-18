@@ -10,6 +10,7 @@ import {
 } from '../../packages/party/src/neon';
 import { importLegacy } from '../../packages/party/src/migration';
 import { emptyState } from '../../packages/party/src/state';
+import { fortunes, resolveFortune } from '../../packages/shared/src/party';
 import roster from '../fixtures/families';
 import { loginHost, requireHost } from '../../packages/party/src/host-auth';
 let pg: PGlite;
@@ -147,23 +148,47 @@ describe('Neon relational party storage', () => {
       }),
     ).rejects.toThrow('ثابت');
   });
-  it('keeps fortune daily across the full poem pool and archives invitations without deleting their information', async () => {
+  it('keeps fortune daily across hafez-fortunes.json, auto-heals out-of-range indices, and matches ghazals safely', async () => {
     const input = { path: '/api/guest/fortune', method: 'POST', session: roster[0].slug, body: {} };
-    const first = (await databaseGuestRequest(db, input)) as { day: string; index: number };
+    const first = (await databaseGuestRequest(db, input)) as {
+      day: string;
+      index: number;
+      poem: string;
+      ghazal: number;
+    };
     expect(await databaseGuestRequest(db, input)).toEqual(first);
     expect(first.index).toBeGreaterThanOrEqual(0);
-    expect(first.index).toBeLessThan(60);
+    expect(first.index).toBeLessThan(fortunes.length);
+    expect(first.poem).toBe(fortunes[first.index].poem);
+    expect(first.ghazal).toBe(fortunes[first.index].ghazal);
+    expect(Object.keys(first).sort()).toEqual(['day', 'ghazal', 'index', 'poem']);
+
+    // Out-of-range stored index (e.g. from the previous 60-fortune list) auto-heals and updates DB.
     await db.query(
       'INSERT INTO party_daily_fortunes(family_id,day,fortune_index) VALUES(2,$1,59)',
       [first.day],
     );
-    const second = (await databaseGuestRequest(db, {
+    const healed = (await databaseGuestRequest(db, {
       path: '/api/guest/fortune',
       method: 'POST',
       session: roster[1].slug,
       body: {},
-    })) as { day: string; index: number };
-    expect(second.index).toBe(59);
+    })) as { day: string; index: number; poem: string; ghazal: number };
+    expect(healed.index).toBeGreaterThanOrEqual(0);
+    expect(healed.index).toBeLessThan(fortunes.length);
+    expect(healed.poem).toBe(fortunes[healed.index].poem);
+    expect((await databaseInvitation(db, roster[1].slug)).dailyFortune).toEqual(healed);
+
+    // Matching by ghazal preserves an existing ghazal even if its index shifted, and replaces missing ones.
+    const matched = resolveFortune(first.day, { ghazal: fortunes[2].ghazal, index: 40 }, () => 0);
+    expect(matched.fortune.ghazal).toBe(fortunes[2].ghazal);
+    expect(matched.fortune.index).toBe(2);
+    expect(matched.updated).toBe(true);
+    const replaced = resolveFortune(first.day, { ghazal: 9999, index: 1 }, () => 7);
+    expect(replaced.fortune.index).toBe(7);
+    expect(replaced.fortune.ghazal).toBe(fortunes[7].ghazal);
+    expect(replaced.updated).toBe(true);
+
     const f = (await databaseOverview(db))[0];
     await databaseSaveFamily(db, { ...f, active: false });
     await expect(databaseInvitation(db, roster[0].slug)).rejects.toThrow('معتبر');

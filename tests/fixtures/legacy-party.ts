@@ -8,6 +8,7 @@ import {
   type InvitationData,
 } from '../../packages/shared/src';
 import {
+  fortuneByIndex,
   fortunes,
   giftOptions,
   giftDetailOptions,
@@ -176,10 +177,10 @@ export function applyGuestRequest(
     }
   } else if (input.path === '/api/guest/fortune') {
     if (response.fortune?.day === torontoDay()) return { data: response.fortune, changed: false };
-    response.fortune = {
-      day: torontoDay(),
-      index: (Math.floor(Date.parse(torontoDay()) / 86400000) + Number(family.slug)) % fortunes.length,
-    };
+    const day = torontoDay();
+    const index =
+      (Math.floor(Date.parse(day) / 86400000) + Number(family.slug)) % fortunes.length;
+    response.fortune = fortuneByIndex(day, index);
   } else throw new PartyError(404, 'این بخش فعال نیست.');
   response.revision++;
   response.updatedAt = new Date().toISOString();

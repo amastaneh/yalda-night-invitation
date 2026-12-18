@@ -7,6 +7,7 @@ import {
   fortunes,
   giftOptions,
   giftDetailOptions,
+  resolveFortune,
   torontoDay,
   type GiftDetails,
 } from '../../shared/src/party';
@@ -101,10 +102,26 @@ export async function databaseInvitation(db: SqlConnection, slug: string): Promi
     'SELECT brand, color, plate FROM party_vehicles WHERE family_id=$1',
     [f.id],
   );
+  const day = torontoDay();
   const { rows: fortune } = await db.query(
     'SELECT fortune_index AS index FROM party_daily_fortunes WHERE family_id=$1 AND day=$2',
-    [f.id, torontoDay()],
+    [f.id, day],
   );
+  let dailyFortune = null;
+  if (fortune[0]) {
+    const resolved = resolveFortune(
+      day,
+      { index: Number(fortune[0].index) },
+      () => randomInt(fortunes.length),
+    );
+    if (resolved.updated) {
+      await db.query(
+        'UPDATE party_daily_fortunes SET fortune_index=$1 WHERE family_id=$2 AND day=$3',
+        [resolved.fortune.index, f.id, day],
+      );
+    }
+    dailyFortune = resolved.fortune;
+  }
   return {
     eventId: 'yalda-2026',
     event: event as EventSettings,
@@ -126,7 +143,7 @@ export async function databaseInvitation(db: SqlConnection, slug: string): Promi
     registry: [],
     guestbook: [],
     giftChoices: giftOptions.map((o) => choices.find((c) => c.kind === o.id)),
-    dailyFortune: fortune[0] ? { index: fortune[0].index, day: torontoDay() } : null,
+    dailyFortune,
   } as unknown as InvitationData;
 }
 async function chooseGift(db: SqlConnection, familyId: number, body: Record<string, unknown>) {
@@ -242,7 +259,18 @@ export async function databaseGuestRequest(db: SqlConnection, input: PartyInput)
       'SELECT fortune_index AS index FROM party_daily_fortunes WHERE family_id=$1 AND day=$2',
       [f.id, day],
     );
-    return { day, index: rows[0].index };
+    const resolved = resolveFortune(
+      day,
+      { index: Number(rows[0].index) },
+      () => randomInt(fortunes.length),
+    );
+    if (resolved.updated) {
+      await db.query(
+        'UPDATE party_daily_fortunes SET fortune_index=$1 WHERE family_id=$2 AND day=$3',
+        [resolved.fortune.index, f.id, day],
+      );
+    }
+    return resolved.fortune;
   } else throw new PartyError(404, 'این بخش فعال نیست.');
   await db.query('UPDATE party_families SET revision=revision+1,updated_at=now() WHERE id=$1', [
     f.id,

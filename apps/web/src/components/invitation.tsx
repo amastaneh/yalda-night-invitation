@@ -36,7 +36,6 @@ import {
   number,
 } from '../../../../packages/shared/src/format';
 import {
-  fortunes,
   torontoDay,
   householdTitle,
   type DailyFortune,
@@ -149,11 +148,30 @@ export function Invitation({
                 const parsed = JSON.parse(saved) as DailyFortune;
                 if (
                   parsed?.day === torontoDay() &&
-                  typeof parsed.index === 'number' &&
-                  parsed.index >= 0 &&
-                  parsed.index < fortunes.length
+                  (typeof parsed.ghazal === 'number' || typeof parsed.index === 'number')
                 ) {
-                  setFortune(parsed);
+                  void api<DailyFortune>('/public/fortune', 'guest', {
+                    ghazal: parsed.ghazal,
+                    index: parsed.index,
+                  })
+                    .then((resolved) => {
+                      if (!active) return;
+                      setFortune(resolved);
+                      try {
+                        localStorage.setItem('yalda-public-fortune', JSON.stringify(resolved));
+                      } catch {
+                        // ignore storage errors
+                      }
+                    })
+                    .catch(() => {
+                      if (
+                        active &&
+                        typeof parsed.poem === 'string' &&
+                        typeof parsed.ghazal === 'number'
+                      ) {
+                        setFortune(parsed);
+                      }
+                    });
                 }
               }
             } catch {
@@ -194,15 +212,13 @@ export function Invitation({
         }, revealDuration * fraction),
       );
       const [result] = await Promise.all([
-        fortune?.day === torontoDay()
+        fortune?.day === torontoDay() &&
+        typeof fortune.poem === 'string' &&
+        typeof fortune.ghazal === 'number'
           ? Promise.resolve(fortune)
           : data
             ? api<DailyFortune>('/guest/fortune', 'guest', {})
-            : Promise.resolve().then(() => {
-                const next: DailyFortune = {
-                  day: torontoDay(),
-                  index: Math.floor(Math.random() * fortunes.length),
-                };
+            : api<DailyFortune>('/public/fortune', 'guest', {}).then((next) => {
                 try {
                   localStorage.setItem('yalda-public-fortune', JSON.stringify(next));
                 } catch {
@@ -251,7 +267,10 @@ export function Invitation({
         ? ['Faye', 'Amir'][i] || 'Host'
         : event?.host.split(' و ')[i] || 'میزبان',
     }));
-  const poem = fortune ? fortunes[fortune.index] : null;
+  const poem =
+    fortune && typeof fortune.poem === 'string' && typeof fortune.ghazal === 'number'
+      ? { poem: fortune.poem, ghazal: fortune.ghazal }
+      : null;
   const langSwitchHref = invitationSlug
     ? `${basePath}/invite/${invitationSlug}/${isEn ? 'fa' : 'en'}/`
     : null;
