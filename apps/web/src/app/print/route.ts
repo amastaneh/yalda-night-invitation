@@ -45,6 +45,27 @@ export async function GET() {
     }
   </style>
   <style>
+    @font-face {
+      font-family: 'IranNastaliqLocal';
+      src: url('/fonts/IranNastaliq.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'DimaShekastehLocal';
+      src: url('/fonts/DimaShekasteh.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ShekastehLocal';
+      src: url('/fonts/Shekasteh.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
     *, *::before, *::after { box-sizing: border-box; }
     :root {
       --ui-bg: #161c1a;
@@ -532,7 +553,10 @@ export async function GET() {
           <div class="field">
             <label>فونت شعر</label>
             <select id="poemFont">
-              <option value="'Lateef', serif">Lateef (شاعرانه / نستعلیق‌وار)</option>
+              <option value="'IranNastaliqLocal', serif">ایران نستعلیق (IranNastaliq)</option>
+              <option value="'DimaShekastehLocal', serif">دیما شکسته (Dima Shekasteh)</option>
+              <option value="'ShekastehLocal', serif">شکسته نستعلیق (Shekasteh)</option>
+              <option value="'Lateef', serif">Lateef (شاعرانه)</option>
               <option value="'Amiri', serif">Amiri (نسخ کلاسیک)</option>
               <option value="'Noto Naskh Arabic', serif">Noto Naskh (نسخ کتابی)</option>
               <option value="'Vazirmatn', sans-serif">Vazirmatn (وزیرمتن)</option>
@@ -595,6 +619,9 @@ export async function GET() {
             <label>فونت تعبیر</label>
             <select id="interpFont">
               <option value="'Vazirmatn', sans-serif">Vazirmatn (وزیرمتن)</option>
+              <option value="'IranNastaliqLocal', serif">ایران نستعلیق (IranNastaliq)</option>
+              <option value="'DimaShekastehLocal', serif">دیما شکسته (Dima Shekasteh)</option>
+              <option value="'ShekastehLocal', serif">شکسته نستعلیق (Shekasteh)</option>
               <option value="'Noto Naskh Arabic', serif">Noto Naskh (نسخ کتابی)</option>
               <option value="'Amiri', serif">Amiri (نسخ کلاسیک)</option>
               <option value="'Lateef', serif">Lateef (شاعرانه)</option>
@@ -652,6 +679,73 @@ export async function GET() {
       </details>
 
       <details class="ctrl-group">
+        <summary>تعبیر انگلیسی (English)</summary>
+        <div class="ctrl-body">
+          <label class="check-field">
+            <input type="checkbox" id="enShow" />
+            نمایش تعبیر انگلیسی روی کارت
+          </label>
+          <div class="field">
+            <label>فونت انگلیسی</label>
+            <select id="enFont">
+              <option value="Georgia, 'Times New Roman', serif">Georgia (کلاسیک سریف)</option>
+              <option value="'Vazirmatn', system-ui, sans-serif">Vazirmatn / Sans</option>
+              <option value="'Amiri', Georgia, serif">Amiri Serif</option>
+              <option value="system-ui, -apple-system, sans-serif">System Sans</option>
+            </select>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>موقعیت Y</label>
+              <input type="number" id="enY" min="0" max="1500" step="1" />
+            </div>
+            <div class="field">
+              <label>انحراف X</label>
+              <input type="number" id="enX" min="-300" max="300" step="1" />
+            </div>
+            <div class="field">
+              <label>عرض کادر</label>
+              <input type="number" id="enW" min="150" max="600" step="1" />
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>سایز فونت</label>
+              <input type="number" id="enSize" min="8" max="48" step="1" />
+            </div>
+            <div class="field">
+              <label>فاصله خطوط</label>
+              <input type="number" id="enLH" min="12" max="90" step="1" />
+            </div>
+            <div class="field">
+              <label>رنگ</label>
+              <input type="color" id="enColor" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>تراز متن</label>
+              <select id="enAlign">
+                <option value="center">وسط (Center)</option>
+                <option value="left">چپ (Left)</option>
+                <option value="justify">دوطرفه (Justify)</option>
+                <option value="right">راست (Right)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ضخامت</label>
+              <select id="enWeight">
+                <option value="400">معمولی (400)</option>
+                <option value="500">متوسط (500)</option>
+                <option value="600">نیمه‌بولد (600)</option>
+                <option value="700">بولد (700)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ctrl-group">
         <summary>شماره غزل</summary>
         <div class="ctrl-body">
           <label class="check-field">
@@ -677,6 +771,9 @@ export async function GET() {
               <label>فونت</label>
               <select id="numFont">
                 <option value="'Vazirmatn', sans-serif">Vazirmatn</option>
+                <option value="'IranNastaliqLocal', serif">ایران نستعلیق</option>
+                <option value="'DimaShekastehLocal', serif">دیما شکسته</option>
+                <option value="'ShekastehLocal', serif">شکسته نستعلیق</option>
                 <option value="'Lateef', serif">Lateef</option>
                 <option value="'Amiri', serif">Amiri</option>
                 <option value="'Lalezar', sans-serif">Lalezar</option>
@@ -753,7 +850,7 @@ export async function GET() {
     const DATA = ${escapeInlineJson(payload)};
     const BASE_W = 2000;
     const BASE_H = 1500;
-    const STORAGE_KEY = 'yalda-hafez-print-studio-v1';
+    const STORAGE_KEY = 'yalda-hafez-print-studio-v2';
 
     const PRESETS = {
       letter: { pageWidth: 1056, pageHeight: 816 },
@@ -773,11 +870,11 @@ export async function GET() {
       showTemplate: true,
       showGuides: false,
       poemMode: '4',
-      poemFont: "'Lateef', serif",
-      poemY: 422,
+      poemFont: "'IranNastaliqLocal', serif",
+      poemY: 414,
       poemX: 0,
-      poemW: 480,
-      poemSize: 36,
+      poemW: 486,
+      poemSize: 40,
       poemLH: 76,
       poemColor: '#3a2414',
       poemAlign: 'center',
@@ -791,6 +888,16 @@ export async function GET() {
       interpColor: '#3a2414',
       interpAlign: 'justify',
       interpWeight: '500',
+      enShow: true,
+      enFont: "Georgia, 'Times New Roman', serif",
+      enY: 1134,
+      enX: 0,
+      enW: 472,
+      enSize: 15,
+      enLH: 24,
+      enColor: '#5a3d22',
+      enAlign: 'center',
+      enWeight: '400',
       numShow: true,
       numY: 366,
       numX: -66,
@@ -1182,6 +1289,26 @@ export async function GET() {
           interpEl.style.textAlign = cfg.interpAlign;
           interpEl.style.fontWeight = cfg.interpWeight;
           layer.appendChild(interpEl);
+
+          // 3.5 English Interpretation (LTR)
+          if (cfg.enShow && item.interpretationEN) {
+            const enEl = document.createElement('div');
+            enEl.className = 'slot-el';
+            enEl.dir = 'ltr';
+            enEl.lang = 'en';
+            enEl.textContent = item.interpretationEN;
+            enEl.style.direction = 'ltr';
+            enEl.style.left = cx + cfg.enX - cfg.enW / 2 + 'px';
+            enEl.style.top = cfg.enY + 'px';
+            enEl.style.width = cfg.enW + 'px';
+            enEl.style.fontFamily = cfg.enFont;
+            enEl.style.fontSize = cfg.enSize + 'px';
+            enEl.style.lineHeight = cfg.enLH + 'px';
+            enEl.style.color = cfg.enColor;
+            enEl.style.textAlign = cfg.enAlign;
+            enEl.style.fontWeight = cfg.enWeight;
+            layer.appendChild(enEl);
+          }
 
           // 4. QR Code pointing to /ghazal/<number>
           if (cfg.qrShow) {
