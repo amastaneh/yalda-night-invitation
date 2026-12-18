@@ -896,7 +896,7 @@ export async function GET() {
           <div class="field-row-3">
             <div class="field">
               <label>اندازه طرح (px)</label>
-              <input type="number" id="backSize" min="150" max="700" step="1" />
+              <input type="number" id="backSize" min="150" max="900" step="1" />
             </div>
             <div class="field">
               <label>موقعیت Y</label>
@@ -981,7 +981,7 @@ export async function GET() {
     const DATA = ${escapeInlineJson(payload)};
     const BASE_W = 2000;
     const BASE_H = 1500;
-    const STORAGE_KEY = 'yalda-hafez-print-studio-v2';
+    const STORAGE_KEY = 'yalda-hafez-print-studio-v3';
 
     const PRESETS = {
       letter: { pageWidth: 1056, pageHeight: 816 },
@@ -1001,38 +1001,38 @@ export async function GET() {
       showTemplate: true,
       showGuides: false,
       poemMode: '4',
-      poemFont: "'IranNastaliqLocal', serif",
-      poemY: 414,
+      poemFont: "'ShekastehLocal', serif",
+      poemY: 423,
       poemX: 0,
       poemW: 486,
-      poemSize: 40,
-      poemLH: 76,
+      poemSize: 43,
+      poemLH: 79,
       poemColor: '#3a2414',
       poemAlign: 'center',
       poemWeight: '400',
       interpFont: "'Vazirmatn', sans-serif",
-      interpY: 924,
+      interpY: 932,
       interpX: 0,
       interpW: 472,
       interpSize: 21,
       interpLH: 67,
       interpColor: '#3a2414',
       interpAlign: 'justify',
-      interpWeight: '500',
+      interpWeight: '600',
       enShow: true,
       enFont: "Georgia, 'Times New Roman', serif",
-      enY: 1134,
+      enY: 1133,
       enX: 0,
       enW: 472,
       enSize: 15,
       enLH: 24,
       enColor: '#5a3d22',
-      enAlign: 'center',
+      enAlign: 'justify',
       enWeight: '400',
       numShow: true,
       numY: 366,
-      numX: -66,
-      numSize: 22,
+      numX: -28,
+      numSize: 18,
       numFont: "'Vazirmatn', sans-serif",
       numColor: '#6d4723',
       qrShow: true,
@@ -1041,7 +1041,7 @@ export async function GET() {
       qrSize: 122,
       qrColor: '#3a2414',
       qrBaseUrl: DATA.siteUrl,
-      backSize: 540,
+      backSize: 620,
       backY: 750,
       backX: 0,
       backCutLines: false,
