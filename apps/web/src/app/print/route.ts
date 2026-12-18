@@ -1012,7 +1012,7 @@ export async function GET() {
     const DATA = ${escapeInlineJson(payload)};
     const BASE_W = 2000;
     const BASE_H = 1500;
-    const STORAGE_KEY = 'yalda-hafez-print-studio-v4';
+    const STORAGE_KEY = 'yalda-hafez-print-studio-v5';
 
     const PRESETS = {
       letter: { pageWidth: 1056, pageHeight: 816 },
@@ -1075,11 +1075,11 @@ export async function GET() {
       backSize: 620,
       backY: 750,
       backX: 0,
-      backCutLines: false,
+      backCutLines: true,
       backYearText: '۲۵۸۵',
       backYearFont: "'IranNastaliqLocal', serif",
-      backYearY: 1004,
-      backYearSize: 52,
+      backYearY: 995,
+      backYearSize: 48,
       backYearColor: '#b51525',
     };
 
