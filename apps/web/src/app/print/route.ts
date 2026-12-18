@@ -401,6 +401,84 @@ export async function GET() {
       background: rgba(255, 220, 120, 0.12);
     }
 
+    .mobile-only { display: none; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 25;
+    }
+    .drawer-backdrop.is-open { display: block; }
+    .drawer-close {
+      appearance: none;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-card);
+      color: var(--ui-text);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile & Tablet Responsive Studio (Desktop & Print untouched) */
+    @media (max-width: 900px) {
+      .studio {
+        grid-template-columns: 1fr;
+      }
+      .mobile-only {
+        display: inline-flex;
+      }
+      .drawer-close {
+        display: inline-flex;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(360px, 90vw);
+        height: 100dvh;
+        z-index: 30;
+        transform: translateX(105%);
+        transition: transform 0.24s ease;
+        box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
+      }
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .topbar-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .topbar select {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 13px;
+        padding: 7px 8px;
+      }
+      .pages-stage {
+        padding: 16px 12px 44px;
+        gap: 20px;
+      }
+      .field input[type="number"],
+      .field input[type="text"],
+      .field select {
+        font-size: 16px;
+        padding: 8px 9px;
+      }
+    }
+
     /* PRINT RULES: Zero backgrounds, zero margins, zero UI, exact page breaks */
     @media print {
       html, body {
@@ -410,7 +488,7 @@ export async function GET() {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .sidebar, .topbar, .page-caption {
+      .sidebar, .topbar, .page-caption, .drawer-backdrop {
         display: none !important;
       }
       .studio {
@@ -465,12 +543,16 @@ export async function GET() {
   </style>
 </head>
 <body>
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
   <div class="studio">
-    <aside class="sidebar" aria-label="تنظیمات چاپ">
+    <aside class="sidebar" id="sidebar" aria-label="تنظیمات چاپ">
       <div class="sidebar-header">
         <h1>
           <span>استودیو چاپ فال حافظ</span>
-          <span class="badge" id="statsBadge">...</span>
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            <span class="badge" id="statsBadge">...</span>
+            <button class="drawer-close" id="closeDrawerBtn" type="button" aria-label="بستن تنظیمات">✕</button>
+          </span>
         </h1>
         <p>
           پس‌زمینهٔ صفحات در چاپ کاملاً <strong>شفاف</strong> است (مناسب کاغذ رنگی). تمام مختصات روی بوم مرجع ۲۰۰۰×۱۵۰۰ پیکسل و قابل تنظیم با دقت ۱ پیکسل هستند.
@@ -825,20 +907,22 @@ export async function GET() {
     <main class="workspace">
       <div class="topbar">
         <div class="topbar-group">
-          <label style="font-size:12px;color:var(--ui-muted)">پیش‌نمایش کاغذ (فقط روی صفحه):</label>
-          <select id="paperSim">
+          <button class="btn mobile-only" id="openDrawerBtn" type="button">⚙ تنظیمات</button>
+          <button class="btn btn-primary mobile-only" id="mobilePrintBtn" type="button" style="grid-column:auto;padding:8px 12px;font-size:12.5px">چاپ / PDF</button>
+          <select id="paperSim" aria-label="شبیه‌سازی رنگ کاغذ">
             <option value="cream">کاغذ کرم / نخودی</option>
             <option value="kraft">کاغذ کرافت</option>
             <option value="transparent">شفاف (شطرنجی)</option>
             <option value="white">سفید</option>
           </select>
-          <select id="pageFilter">
+          <select id="pageFilter" aria-label="فیلتر صفحه">
             <option value="all">نمایش همه صفحات</option>
           </select>
         </div>
         <div class="topbar-group">
-          <label style="font-size:12px;color:var(--ui-muted)">زوم پیش‌نمایش: <strong id="zoomLabel">75%</strong></label>
-          <input type="range" id="zoomRange" min="30" max="120" value="75" step="5" />
+          <label style="font-size:12px;color:var(--ui-muted)">زوم: <strong id="zoomLabel">75%</strong></label>
+          <input type="range" id="zoomRange" min="20" max="120" value="75" step="1" style="flex:1;max-width:160px" />
+          <button class="btn" id="fitZoomBtn" type="button" style="padding:5px 10px;font-size:11.5px">متناسب</button>
         </div>
       </div>
 
@@ -1364,19 +1448,45 @@ export async function GET() {
     });
     pageFilter.addEventListener('change', renderAll);
 
-    document.getElementById('printBtn').addEventListener('click', () => {
+    function fitZoomToViewport() {
+      const stagePadding = window.innerWidth <= 900 ? 28 : 420;
+      const available = Math.max(240, window.innerWidth - stagePadding);
+      const pct = Math.max(20, Math.min(100, Math.floor((available / cfg.pageWidth) * 100)));
+      zoomRange.value = String(pct);
+      zoomLabel.textContent = pct + '%';
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    function setDrawerOpen(open) {
+      sidebar.classList.toggle('is-open', open);
+      drawerBackdrop.classList.toggle('is-open', open);
+    }
+    document.getElementById('openDrawerBtn').addEventListener('click', () => setDrawerOpen(true));
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
+    drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+
+    document.getElementById('fitZoomBtn').addEventListener('click', () => {
+      fitZoomToViewport();
+      renderAll();
+    });
+
+    function triggerPrint() {
+      setDrawerOpen(false);
       const prevZoom = zoomRange.value;
-      // Temporarily reset scale transform for crisp native print layout
       document.querySelectorAll('.print-page').forEach((p) => { p.style.transform = 'none'; });
       window.print();
       zoomRange.value = prevZoom;
       renderAll();
-    });
+    }
+    document.getElementById('printBtn').addEventListener('click', triggerPrint);
+    document.getElementById('mobilePrintBtn').addEventListener('click', triggerPrint);
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       cfg = { ...DEFAULTS };
       saveConfig();
       syncInputsFromConfig();
+      if (window.innerWidth <= 900) fitZoomToViewport();
       renderAll();
     });
 
@@ -1390,6 +1500,7 @@ export async function GET() {
     });
 
     syncInputsFromConfig();
+    if (window.innerWidth <= 900) fitZoomToViewport();
     renderAll();
   </script>
 </body>
