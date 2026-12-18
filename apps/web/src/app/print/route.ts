@@ -482,8 +482,11 @@ export async function GET() {
     /* PRINT RULES: Zero backgrounds, zero margins, zero UI, exact page breaks */
     @media print {
       html, body {
+        direction: ltr !important;
         margin: 0 !important;
         padding: 0 !important;
+        width: auto !important;
+        height: auto !important;
         background: transparent !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -491,11 +494,9 @@ export async function GET() {
       .sidebar, .topbar, .page-caption, .drawer-backdrop {
         display: none !important;
       }
-      .studio {
+      .studio, .workspace, .pages-stage {
         display: block !important;
-      }
-      .workspace, .pages-stage {
-        display: block !important;
+        direction: ltr !important;
         padding: 0 !important;
         margin: 0 !important;
         gap: 0 !important;
@@ -504,6 +505,7 @@ export async function GET() {
       }
       .page-wrapper {
         display: block !important;
+        direction: ltr !important;
         margin: 0 !important;
         padding: 0 !important;
         break-after: page !important;
@@ -519,6 +521,7 @@ export async function GET() {
         display: none !important;
       }
       .page-frame {
+        direction: ltr !important;
         transform: none !important;
         width: auto !important;
         height: auto !important;
@@ -528,11 +531,14 @@ export async function GET() {
         background-image: none !important;
         margin: 0 !important;
         padding: 0 !important;
+        overflow: visible !important;
       }
       .print-page {
+        direction: ltr !important;
         background: transparent !important;
         transform: none !important;
         margin: 0 !important;
+        page-break-inside: avoid !important;
       }
       .debug-guides .slot-el,
       .debug-guides .slot-qr {
@@ -1212,7 +1218,7 @@ export async function GET() {
             }
           }
         }
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" aria-hidden="true"><path fill="' + color + '" d="' + d + '"/></svg>';
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 ' + total + ' ' + total + '" aria-hidden="true"><path fill="' + color + '" d="' + d + '"/></svg>';
       }
       return { toSvg };
     })();
@@ -1250,8 +1256,10 @@ export async function GET() {
     }
 
     function updatePageRule() {
+      const wIn = (cfg.pageWidth / 96).toFixed(4);
+      const hIn = (cfg.pageHeight / 96).toFixed(4);
       dynamicPageStyle.textContent =
-        '@page { size: ' + cfg.pageWidth + 'px ' + cfg.pageHeight + 'px; margin: 0; }';
+        '@page { size: ' + wIn + 'in ' + hIn + 'in; margin: 0; }';
     }
 
     function renderAll() {
@@ -1296,10 +1304,10 @@ export async function GET() {
 
         const inner = document.createElement('div');
         inner.className = 'sheet-inner';
-        inner.style.width = BASE_W + 'px';
-        inner.style.height = BASE_H + 'px';
-        inner.style.transform =
-          'translate(' + cfg.offsetX + 'px, ' + cfg.offsetY + 'px) scale(' + scaleX + ', ' + scaleY + ')';
+        inner.style.width = cfg.pageWidth + 'px';
+        inner.style.height = cfg.pageHeight + 'px';
+        inner.style.left = cfg.offsetX + 'px';
+        inner.style.top = cfg.offsetY + 'px';
 
         if (cfg.showTemplate) {
           const img = document.createElement('img');
@@ -1314,6 +1322,9 @@ export async function GET() {
 
         // Cards ordered right-to-left (index 0 -> col3 right card, 1 -> col2 middle, 2 -> col1 left)
         const rtlCols = [colCenters[2], colCenters[1], colCenters[0]];
+        const sx = (v) => (v * scaleX).toFixed(2) + 'px';
+        const sy = (v) => (v * scaleY).toFixed(2) + 'px';
+        const sf = (v) => (v * Math.min(scaleX, scaleY)).toFixed(2) + 'px';
 
         group.forEach((item, slotIdx) => {
           const cx = rtlCols[slotIdx];
@@ -1323,12 +1334,12 @@ export async function GET() {
             const numEl = document.createElement('div');
             numEl.className = 'slot-el';
             numEl.textContent = toFaDigits(item.ghazal);
-            numEl.style.left = cx + cfg.numX - 60 + 'px';
-            numEl.style.top = cfg.numY + 'px';
-            numEl.style.width = '120px';
+            numEl.style.left = sx(cx + cfg.numX - 60);
+            numEl.style.top = sy(cfg.numY);
+            numEl.style.width = sx(120);
             numEl.style.textAlign = 'center';
             numEl.style.fontFamily = cfg.numFont;
-            numEl.style.fontSize = cfg.numSize + 'px';
+            numEl.style.fontSize = sf(cfg.numSize);
             numEl.style.fontWeight = '700';
             numEl.style.color = cfg.numColor;
             layer.appendChild(numEl);
@@ -1342,12 +1353,12 @@ export async function GET() {
               ? item.poem4.slice(0, 4)
               : item.poem.slice(0, 2);
           const extraTop = cfg.poemMode === '2' ? cfg.poemLH : 0;
-          poemEl.style.left = cx + cfg.poemX - cfg.poemW / 2 + 'px';
-          poemEl.style.top = cfg.poemY + extraTop + 'px';
-          poemEl.style.width = cfg.poemW + 'px';
+          poemEl.style.left = sx(cx + cfg.poemX - cfg.poemW / 2);
+          poemEl.style.top = sy(cfg.poemY + extraTop);
+          poemEl.style.width = sx(cfg.poemW);
           poemEl.style.fontFamily = cfg.poemFont;
-          poemEl.style.fontSize = cfg.poemSize + 'px';
-          poemEl.style.lineHeight = cfg.poemLH + 'px';
+          poemEl.style.fontSize = sf(cfg.poemSize);
+          poemEl.style.lineHeight = sy(cfg.poemLH);
           poemEl.style.color = cfg.poemColor;
           poemEl.style.textAlign = cfg.poemAlign;
           poemEl.style.fontWeight = cfg.poemWeight;
@@ -1363,12 +1374,12 @@ export async function GET() {
           const interpEl = document.createElement('div');
           interpEl.className = 'slot-el';
           interpEl.textContent = item.interpretation;
-          interpEl.style.left = cx + cfg.interpX - cfg.interpW / 2 + 'px';
-          interpEl.style.top = cfg.interpY + 'px';
-          interpEl.style.width = cfg.interpW + 'px';
+          interpEl.style.left = sx(cx + cfg.interpX - cfg.interpW / 2);
+          interpEl.style.top = sy(cfg.interpY);
+          interpEl.style.width = sx(cfg.interpW);
           interpEl.style.fontFamily = cfg.interpFont;
-          interpEl.style.fontSize = cfg.interpSize + 'px';
-          interpEl.style.lineHeight = cfg.interpLH + 'px';
+          interpEl.style.fontSize = sf(cfg.interpSize);
+          interpEl.style.lineHeight = sy(cfg.interpLH);
           interpEl.style.color = cfg.interpColor;
           interpEl.style.textAlign = cfg.interpAlign;
           interpEl.style.fontWeight = cfg.interpWeight;
@@ -1382,12 +1393,12 @@ export async function GET() {
             enEl.lang = 'en';
             enEl.textContent = item.interpretationEN;
             enEl.style.direction = 'ltr';
-            enEl.style.left = cx + cfg.enX - cfg.enW / 2 + 'px';
-            enEl.style.top = cfg.enY + 'px';
-            enEl.style.width = cfg.enW + 'px';
+            enEl.style.left = sx(cx + cfg.enX - cfg.enW / 2);
+            enEl.style.top = sy(cfg.enY);
+            enEl.style.width = sx(cfg.enW);
             enEl.style.fontFamily = cfg.enFont;
-            enEl.style.fontSize = cfg.enSize + 'px';
-            enEl.style.lineHeight = cfg.enLH + 'px';
+            enEl.style.fontSize = sf(cfg.enSize);
+            enEl.style.lineHeight = sy(cfg.enLH);
             enEl.style.color = cfg.enColor;
             enEl.style.textAlign = cfg.enAlign;
             enEl.style.fontWeight = cfg.enWeight;
@@ -1398,10 +1409,11 @@ export async function GET() {
           if (cfg.qrShow) {
             const qrEl = document.createElement('div');
             qrEl.className = 'slot-qr';
-            qrEl.style.left = cx + cfg.qrX - cfg.qrSize / 2 + 'px';
-            qrEl.style.top = cfg.qrY + 'px';
-            qrEl.style.width = cfg.qrSize + 'px';
-            qrEl.style.height = cfg.qrSize + 'px';
+            const qrDim = cfg.qrSize * Math.min(scaleX, scaleY);
+            qrEl.style.left = (cx * scaleX + cfg.qrX * scaleX - qrDim / 2).toFixed(2) + 'px';
+            qrEl.style.top = sy(cfg.qrY);
+            qrEl.style.width = qrDim.toFixed(2) + 'px';
+            qrEl.style.height = qrDim.toFixed(2) + 'px';
             const base = (cfg.qrBaseUrl || DATA.siteUrl).replace(/\\/+$/, '');
             qrEl.innerHTML = QR.toSvg(base + '/ghazal/' + item.ghazal, cfg.qrColor);
             layer.appendChild(qrEl);
