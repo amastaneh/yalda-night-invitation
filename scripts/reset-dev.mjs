@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 
-const ports = [3000, 8787];
+const ports = [4000];
 const windows = process.platform === 'win32';
 
 function listeningProcesses() {

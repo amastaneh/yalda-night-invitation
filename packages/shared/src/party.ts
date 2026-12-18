@@ -64,6 +64,26 @@ export const fortunes: readonly { poem: string; ghazal: number }[] = hafezFortun
     ghazal: entry.ghazal,
   }),
 );
+export type GhazalEntry = {
+  ghazal: number;
+  poem: string[];
+  poem4: string[];
+  interpretation: string;
+  interpretationEN: string;
+  score: number;
+};
+export function findGhazal(ghazalNumber: number): GhazalEntry | null {
+  const found = hafezFortunes.fortunes.find((entry) => entry.ghazal === ghazalNumber);
+  if (!found) return null;
+  return {
+    ghazal: found.ghazal,
+    poem: found.poem,
+    poem4: found.poem4,
+    interpretation: found.interpretation,
+    interpretationEN: found.interpretationEN,
+    score: found.score,
+  };
+}
 export type DailyFortune = {
   day: string;
   index: number;
