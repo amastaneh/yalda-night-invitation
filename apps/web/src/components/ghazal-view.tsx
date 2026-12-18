@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpLeft, BookOpen, Sparkles } from 'lucide-react';
 import { FortuneBook } from './fortune-book';
 import { PartyMusic } from './party-music';
 import {
+  FortuneBookStars,
   WinterAtmosphere,
   WinterFooter,
   WinterHeader,
@@ -105,18 +106,13 @@ export function GhazalView({
           <header className="ghazal-hero-block">
             <div className="fortune-lounge-art ghazal-book-art">
               <span className="fortune-lounge-orbit" aria-hidden="true" />
-              <span className="fortune-lounge-star star-a" aria-hidden="true">
-                ✦
-              </span>
-              <span className="fortune-lounge-star star-b" aria-hidden="true">
-                ✧
-              </span>
+              <FortuneBookStars />
               <FortuneBook opening={!ready} interactive />
             </div>
             <p className="ghazal-eyebrow">
               {isEn
-                ? `Divan of Hafez · Ghazal ${entry.ghazal}`
-                : `فال حافظ · غزل ${number(entry.ghazal)}`}
+                ? `Yalda 2585 · Ghazal ${entry.ghazal}`
+                : `فال یلدای ۲۵۸۵ · غزل ${number(entry.ghazal)}`}
             </p>
             <blockquote className="ghazal-hero-poem" dir="rtl" lang="fa">
               {entry.poem.map((line, index) => (

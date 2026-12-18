@@ -16,7 +16,7 @@ export async function generateMetadata({
   const entry = findGhazal(Number(raw));
   if (!entry) return {};
   return {
-    title: `غزل ${number(entry.ghazal)} حافظ · دورهمی یلدا`,
+    title: `غزل ${number(entry.ghazal)} حافظ · یلدای ۲۵۸۵`,
     description: entry.poem.join(' / '),
   };
 }

@@ -26,6 +26,7 @@ import { FortuneBook } from './fortune-book';
 import { EveningPalette } from './evening-palette';
 import { WifiCard } from './wifi-card';
 import {
+  FortuneBookStars,
   WinterAtmosphere,
   WinterFooter,
   WinterHeader,
@@ -230,19 +231,19 @@ export function Invitation({
       const savedPublic = !data ? readPublicFortune() : null;
       const [result] = await Promise.all([
         fortune?.day === torontoDay() &&
-        typeof fortune.poem === 'string' &&
-        typeof fortune.ghazal === 'number'
+          typeof fortune.poem === 'string' &&
+          typeof fortune.ghazal === 'number'
           ? Promise.resolve(fortune)
           : data
             ? api<DailyFortune>('/guest/fortune', 'guest', {})
             : api<DailyFortune>(
-                '/public/fortune',
-                'guest',
-                savedPublic ? { ghazal: savedPublic.ghazal, index: savedPublic.index } : {},
-              ).then((next) => {
-                writePublicFortune(next);
-                return next;
-              }),
+              '/public/fortune',
+              'guest',
+              savedPublic ? { ghazal: savedPublic.ghazal, index: savedPublic.index } : {},
+            ).then((next) => {
+              writePublicFortune(next);
+              return next;
+            }),
         new Promise<void>((resolve) => window.setTimeout(resolve, revealDuration)),
       ]);
       if (fortuneAttempt.current !== attempt) return;
@@ -401,9 +402,9 @@ export function Invitation({
                   ? 'Opening your invitation…'
                   : 'در حال باز کردن دعوت‌نامه…'
                 : error ||
-                  (isEn
-                    ? 'Open using your personal family invitation link.'
-                    : 'با لینک اختصاصی خانواده وارد شوید.')}
+                (isEn
+                  ? 'Open using your personal family invitation link.'
+                  : 'با لینک اختصاصی خانواده وارد شوید.')}
             </div>
           )}
           {reservedParkingNumber != null && (
@@ -416,11 +417,6 @@ export function Invitation({
               {isEn ? 'Your reserved parking' : 'پارکینگ رزروشدهٔ شما'}
             </motion.a>
           )}
-          <div className="winter-signature">
-            <span aria-hidden="true">✧</span>{' '}
-            {isEn ? 'A Persian winter gathering' : 'یک دورهمیِ ایرانی'}{' '}
-            <span className="winter-line" />
-          </div>
         </motion.div>
         <LivingPhoto onReady={() => setPhotoReady(true)} ready={photoReady} locale={locale} />
       </section>
@@ -588,12 +584,7 @@ export function Invitation({
               >
                 <div className="fortune-lounge-art">
                   <span className="fortune-lounge-orbit" aria-hidden="true" />
-                  <span className="fortune-lounge-star star-a" aria-hidden="true">
-                    ✦
-                  </span>
-                  <span className="fortune-lounge-star star-b" aria-hidden="true">
-                    ✧
-                  </span>
+                  <FortuneBookStars />
                   <FortuneBook opening={drawing} interactive />
                 </div>
                 <h2>{isEn ? 'Hafez, for today.' : 'حافظ، برای امروز.'}</h2>
@@ -643,12 +634,7 @@ export function Invitation({
           >
             <div className="fortune-lounge-art">
               <span className="fortune-lounge-orbit" aria-hidden="true" />
-              <span className="fortune-lounge-star star-a" aria-hidden="true">
-                ✦
-              </span>
-              <span className="fortune-lounge-star star-b" aria-hidden="true">
-                ✧
-              </span>
+              <FortuneBookStars />
               <FortuneBook opening={drawing} interactive />
             </div>
             <h2>{isEn ? 'Hafez, for today.' : 'حافظ، برای امروز.'}</h2>
@@ -714,14 +700,14 @@ export function Invitation({
           <DialogTitle>
             {drawing
               ? (isEn
-                  ? [
-                      'Close your eyes, make a wish…',
-                      'Turning the pages of Hafez…',
-                      'This ghazal is for you…',
-                    ]
-                  : ['چشم‌ها رو ببندید، نیت کنید…', 'حافظ داره ورق می‌خوره…', 'این غزل، برای شماست…'])[
-                  fortunePhase
+                ? [
+                  'Close your eyes, make a wish…',
+                  'Turning the pages of Hafez…',
+                  'This ghazal is for you…',
                 ]
+                : ['چشم‌ها رو ببندید، نیت کنید…', 'حافظ داره ورق می‌خوره…', 'این غزل، برای شماست…'])[
+              fortunePhase
+              ]
               : isEn
                 ? 'Your Hafez fortune for today'
                 : 'این فال امروز شماست'}
@@ -812,17 +798,17 @@ function EventTimeCard({ data, locale }: { data: InvitationData; locale: Locale 
     : new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(Number(solarYear) + 1180);
   const gregorian = isEn
     ? new Intl.DateTimeFormat('en-US-u-ca-persian', {
-        timeZone: 'America/Toronto',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date(event.startsAt))
+      timeZone: 'America/Toronto',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(event.startsAt))
     : new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
-        timeZone: 'America/Toronto',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date(event.startsAt));
+      timeZone: 'America/Toronto',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(event.startsAt));
   const enTime = (iso: string) =>
     new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Toronto',
